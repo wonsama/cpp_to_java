@@ -5,4 +5,4 @@
 1. Gate 2 PASS 여부를 먼저 확인하세요. (.agent/workflows/phase3_integrate.md 준수)
 2. 4Lv(~Orchestrator)를 구현하고 최종 @Transactional 경계와 롤백/예외(Ora*Exception) 전파 정책을 선언하세요.
 3. 4Lv 간 상호 호출 및 Mapper 직접 호출을 금지하고, 입출력 규격을 AS-IS 진입점과 호환되게 유지하세요.
-4. 작업 완료 후 history/YYYYMMDD_HHMMSS_phase3_integrate.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요.
+4. 작업 완료 후 history/works/YYYYMMDD_HHMMSS_phase3_integrate.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요.

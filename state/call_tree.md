@@ -3,7 +3,7 @@
 - **담당 Agent:** `01_analyzer_labeler`
 - **분석 모드:** **DML-Only Blind Mode** (DDL / `.pks` / 시드 / C++ 호출처 미제공, `.pkb` 4종 + standalone `.sql` 3종만 분석 — `docs/sample/archived/` 미접근)
 - **상태:** `DONE (WITH ESCALATIONS — DML-Only)` *(내부 호출 관계 미확인 0건 / DDL·`.pks`·외부 호출 여부 에스컬레이션 18건)*
-- **최종 갱신:** `2026-12-25` *(KST 기준)*
+- **최종 갱신:** `2026-12-25 23:10:56` *(KST 기준 — `phase0_analyze` `RERUN` 증분 검증: 신규 0 / 변경 0 / 유지 7 / 미존재 0)*
 
 > **주의 (DML-Only 모드 제약):** `.pks`, DDL, C++ 호출처가 제공되지 않았으므로, 타 프로시저에서 호출되지 않는 7개 항목(in-degree=0)을 `[EX-DEAD]`로 단정하지 않고 **`확인 필요 (외부 호출 여부 미확정)`**로 기록했습니다. 테이블·컬럼·타입·PK/FK/시퀀스 제약은 DML 단서 기반 역추론 결과이며, 미확정 사항은 **`확인 필요 (DDL 미제공)`**으로 분리 추적합니다.
 
@@ -217,10 +217,10 @@ flowchart LR
 
 | 파일 경로 | `SHA-256 (12자)` | 줄 수 | 상태 | 최종 분석일 (KST) |
 | :--- | :--- | ---: | :--- | :--- |
-| `docs/sample/fn_calc_vat.sql` | `58fee455eb2a` | 19 | `신규` | `2026-12-25` |
-| `docs/sample/fn_get_cust_grade_name.sql` | `7167bab0e4bf` | 17 | `신규` | `2026-12-25` |
-| `docs/sample/fn_format_order_no.sql` | `d8d579f51ceb` | 19 | `신규` | `2026-12-25` |
-| `docs/sample/pkg_common_util.pkb` | `5624b5b327b0` | 89 | `신규` | `2026-12-25` |
-| `docs/sample/pkg_inventory.pkb` | `79cfd2f42254` | 158 | `신규` | `2026-12-25` |
-| `docs/sample/pkg_order.pkb` | `f7214cce61bd` | 408 | `신규` | `2026-12-25` |
-| `docs/sample/pkg_settlement.pkb` | `be5324b995e2` | 163 | `신규` | `2026-12-25` |
+| `docs/sample/fn_calc_vat.sql` | `58fee455eb2a` | 19 | `유지` | `2026-12-25` |
+| `docs/sample/fn_get_cust_grade_name.sql` | `7167bab0e4bf` | 17 | `유지` | `2026-12-25` |
+| `docs/sample/fn_format_order_no.sql` | `d8d579f51ceb` | 19 | `유지` | `2026-12-25` |
+| `docs/sample/pkg_common_util.pkb` | `5624b5b327b0` | 89 | `유지` | `2026-12-25` |
+| `docs/sample/pkg_inventory.pkb` | `79cfd2f42254` | 158 | `유지` | `2026-12-25` |
+| `docs/sample/pkg_order.pkb` | `f7214cce61bd` | 408 | `유지` | `2026-12-25` |
+| `docs/sample/pkg_settlement.pkb` | `be5324b995e2` | 163 | `유지` | `2026-12-25` |

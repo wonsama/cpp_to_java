@@ -79,14 +79,10 @@ Coordinator(메인 Agent)는 각 Phase 진행 시 `.agent/agents/<agent_name>.md
 - Phase 3: `05_orchestrator_lv4` (단일/소수 정예) → **Gate 3** (Oracle-Java Diff 테스트 포함)
 - **Subagent 미지원 환경 Fallback (예: 일부 Codex 환경):** 병렬 Subagent 호출 도구가 없는 경우, 단일 세션이 각 단계에 해당하는 `.agent/agents/01~06*.md` 역할 프롬프트를 **순차적으로 전환**해 수행하며 §3의 Agent별 쓰기 권한 경계를 동일하게 엄수한다.
 
-### 5.1 자동 순차 실행(Auto-Chain) · 10초 중단 유예 · 이슈 중단 원칙
-- **적용 범위:** `phase0_analyze`뿐 아니라 **`phase1_shared`, `gate1_review`, `phase2_slice`, `gate2_review`, `phase3_integrate` 등 어느 단계(Gate 포함)에서 시작해도** 정상 종료(`DONE`/`PASS`) 시 `gate3_review`까지 순차 자동 실행한다. *(단, 사용자가 `"이번 단계만 실행"` 등 단일 실행을 명시하면 해당 단계만 수행하고 종료)*
-- **최초 1회 재수행 확인:** 자동 연쇄 시작 단계에서 `WARN_RERUN`(`exit=2`)이 감지되면 **최초 시작 시점에 1회만** 사용자 확인을 받는다. 승인되면 후속 단계(`phase*` / `gate*`)의 동일 단계 기존 이력은 추가 확인 없이 끝까지 연쇄 수행한다. *(단, 명시적 `Run Type: NEW` 덮어쓰기 위험이 있는 경우는 여전히 차단·개별 확인)*
-- **단계 간 10초 중단 유예 (`schedule`):** 각 단계가 `DONE`/`PASS`로 끝나고 `.phase`·`history/`·`state/*.html` 동기화가 완료되면, 즉시 다음 단계로 넘어가지 않고 아래 안내를 출력한 뒤 **`schedule(DurationSeconds=10, TimerCondition="any")`** 로 대기한다 *(기본 10초, 사용자 요청 시 변경 가능)*.
-  - 안내 문구: `작업이 완료되었습니다 ({STAGE}: {RESULT}). 10초 후 다음 단계({NEXT_STAGE})를 자동 수행합니다. 중단하려면 N(또는 아무 메시지)을 입력하십시오.`
-  - 10초 내 사용자 입력(`N` 포함 아무 메시지)이 들어오면 타이머가 자동 취소되어 중단한다. 무응답 시 10초 후 자동 재개하여 다음 단계를 실행한다. *(실시간 `10, 9, 8...` 텍스트 카운트다운은 채팅 인터페이스 제약으로 미지원)*
-  - **`schedule` 미지원 환경 Fallback (예: Codex 등):** 비동기 타이머 도구가 없는 환경에서는 단계 완료 후 자동 대기 대신 다음 단계 진행 여부(`Y/N`)를 사용자에게 확인받고, 승인 시 다음 단계로 진행한다. *(이미 승인된 연쇄 실행이라도 타이머가 없으면 임의 무중단 질주를 방지하기 위해 확인 권장)*
-- **이슈 발생 시 즉시 중단 (`Hard Stop`) 및 리포트:** 아래 차단 조건 중 하나라도 발생하면 **무한 재수정/재시도를 금지**하고 해당 단계에서 즉시 중단하여 리포트(`history/` `.md`/`.html`, Gate 시 `state/review_report.md` 포함)를 작성한 뒤 사용자 확인을 대기한다.
+### 5.1 자동 순차 실행(Auto-Chain) · 이슈 중단 원칙
+- **적용 범위:** `phase0_analyze`뿐 아니라 **`phase1_shared`, `phase1_review`, `phase2_slice`, `phase2_review`, `phase3_integrate` 등 어느 단계(Review 포함)에서 시작해도** 정상 종료(`DONE`/`PASS`) 시 `phase3_review`까지 **대기 없이 즉시** 순차 자동 실행한다. *(단, 사용자가 `"이번 단계만 실행"` 등 단일 실행을 명시하면 해당 단계만 수행하고 종료)*
+- **최초 1회 재수행 확인:** 자동 연쇄 시작 단계에서 `WARN_RERUN`(`exit=2`)이 감지되면 **최초 시작 시점에 1회만** 사용자 확인을 받는다. 승인되면 후속 단계(`phase*`)의 동일 단계 기존 이력은 추가 확인 없이 끝까지 연쇄 수행한다. *(단, 명시적 `Run Type: NEW` 덮어쓰기 위험이 있는 경우는 여전히 차단·개별 확인)*
+- **이슈 발생 시 즉시 중단 (`Hard Stop`) 및 리포트:** 아래 차단 조건 중 하나라도 발생하면 **무한 재수정/재시도를 금지**하고 해당 단계에서 즉시 중단하여 리포트(`history/works/` `.md`/`.html`, 검증 단계 시 `state/review_report.md` 포함)를 작성한 뒤 사용자 확인을 대기한다.
   - `validate_phase.py` `exit=1` (`.phase` 미존재 또는 규격 오류)
   - Gate 결과 `FAIL` 또는 `BLOCKED` (`CALLABLE > 0`, Oracle 9i 비호환 SQL, 단일 `~Mapper` 잔존, Read/CUD 태그 혼입, 계층/순환 위반, `state/mapper_requests.md` `OPEN > 0` 등)
   - `./mvnw test-compile`·`./mvnw test` 실패 또는 실DB Diff 불일치
@@ -99,12 +95,12 @@ Coordinator(메인 Agent)는 각 Phase 진행 시 `.agent/agents/<agent_name>.md
 
 ## 6. 실행 이력 아카이빙 (`history/`)
 
-1. `docs/example/GUIDE.md` 또는 프롬프트를 통해 Phase / Gate / 비교 검증 작업을 수행할 때마다, 작업 종료 시 **`history/YYYYMMDD_HHMMSS_<stage>.md`** *(KST 기준, 동일 초 병렬 충돌 시 `_<agent>` 접미사)* 로그를 작성하고 [history/INDEX.md](./history/INDEX.md)에 한 줄 요약을 추가한다.
+1. `docs/example/GUIDE.md` 또는 프롬프트를 통해 Phase / Gate / 비교 검증 작업을 수행할 때마다, 작업 종료 시 **`history/works/YYYYMMDD_HHMMSS_<stage>.md`** *(KST 기준, 동일 초 병렬 충돌 시 `_<agent>` 접미사)* 로그를 작성하고 [history/INDEX.md](./history/INDEX.md)의 **최상단**(최신순)에 한 줄 요약을 추가한다. *(뷰어 `history/index.html`은 최신 50건만 표시, 원본 전체 보존)*
 2. **HTML 자동 생성 원칙 (수동 작성 금지):** `.md` 작성/갱신 직후 반드시 `python3 scripts/render_history_html.py`를 실행해 동명 `.html` 및 `history/index.html`을 동기화한다. 외부 CDN 의존을 금지하며, `state/`는 `state/assets/common.{css,js}`(+ 필요 시 `mermaid.min.js`), `history/`는 `history/assets/common.{css,js}`(+ 필요 시 `../state/assets/mermaid.min.js`) 상대 경로 참조를 사용한다.
 3. **민감 정보 제외:** `.env` 비밀번호, 토큰, 실제 운영 DB 접속 문자열 등 시크릿은 절대 기록하지 않고 변수명만 남긴다.
 4. **DDL/C++ 미제공(`DML-Only`) 모드:** 확정 불가한 컬럼 길이·`NULLABLE`·PK·외부 호출 여부는 추측하지 말고 `확인 필요` 또는 `@LegacyNote("[DDL-INFERRED] ...")`로 기록한다.
 5. **SSOT 문서 HTML 동기화 (`state/*.html`):** `state/{call_tree,registry,mapper_requests,review_report}.md` 중 하나라도 생성·수정·초기화한 직후 반드시 `python3 scripts/render_docs_html.py`를 실행해 동명 `.html` 및 `state/index.html`을 동기화한다. *(수동 HTML 편집 금지, Gate 검증 시 `--check` 통과 필수)*
-6. **`.phase` 다음 단계 자동 갱신 및 연쇄 실행:** Phase(`DONE`) 또는 Gate(`PASS`)가 정상 종료되면, 다음 진행 단계의 `docs/example/phase.*.example` 규격으로 루트 `.phase` 파일을 자동 갱신(`Input Dir`/`Exclude Dir`는 직전 값 승계)한 뒤 §5.1 규칙에 따라 10초 유예 후 다음 단계를 자동 수행한다. Gate가 `FAIL`/`BLOCKED`이거나 §5.1 `Hard Stop` 이슈가 발생하면 다음 단계로 넘기지 않고 **현재 단계 `.phase` 상태를 유지**한 채 중단 리포트를 작성한다. (`gate3_review` `PASS` 시 갱신·연쇄 종료 및 최종 완료 안내)
+6. **`.phase` 다음 단계 자동 갱신 및 연쇄 실행:** Phase(`DONE`) 또는 Review(`PASS`)가 정상 종료되면, 다음 진행 단계의 `docs/example/phase.*.example` 규격으로 루트 `.phase` 파일을 자동 갱신(`Input Dir`/`Exclude Dir`는 직전 값 승계)한 뒤 §5.1 규칙에 따라 **대기 없이 즉시 다음 단계를 자동 수행**한다. 검증이 `FAIL`/`BLOCKED`이거나 §5.1 `Hard Stop` 이슈가 발생하면 다음 단계로 넘기지 않고 **현재 단계 `.phase` 상태를 유지**한 채 중단 리포트를 작성한다. (`phase3_review` `PASS` 시 갱신·연쇄 종료 및 최종 완료 안내)
 
 ---
 
@@ -260,7 +256,7 @@ grep -rniE 'FETCH\s+FIRST|OFFSET\s+.*\s+ROWS|LISTAGG|REGEXP_(LIKE|REPLACE|SUBSTR
 ### 8.2 N명 동시 작업 및 Git 브랜치/CI 원칙
 - **Phase 2 작업 분배:** `python3 scripts/plan_phase2_slices.py --owners <id1,id2,...>`로 `state/phase2_plan.md`와 담당자별 `state/slices/<domain>.phase`를 생성한다. 각 작업자는 `cp state/slices/<domain>.phase .phase && /phase`로 자기 슬라이스만 수행한다.
 - **단일 소유권 및 요청 위임:** `Shared` 및 타 도메인 객체는 **Read-Only**로 재사용만 허용한다. 누락 쿼리는 단일 `state/mapper_requests.md` 대신 **`state/requests/REQ-<domain>-<seq>.md`** 개별 파일로 위임한다.
-- **파생 파일 충돌 방지:** 작업 브랜치(`phase<N>/<owner>[/<domain>]`)에서는 `state/*.html`, `history/*.html`, `history/INDEX.md`를 커밋하지 않는다. 개별 로그(`history/YYYYMMDD_HHMMSS_<stage>_<owner>.md`)만 추가하고, `INDEX.md`/HTML은 `main` 통합 시 재생성한다.
+- **파생 파일 충돌 방지:** 작업 브랜치(`phase<N>/<owner>[/<domain>]`)에서는 `state/*.html`, `history/*.html`, `history/INDEX.md`를 커밋하지 않는다. 개별 로그(`history/works/YYYYMMDD_HHMMSS_<stage>_<owner>.md`)만 추가하고, `INDEX.md`/HTML은 `main` 통합 시 재생성한다.
 - **브랜치 자동화 (`scripts/phase_git.py`):**
   - 시작: `python3 scripts/phase_git.py start --phase <0|1|2|3|gate*> --owner <owner> [--domain <domain>]` (clean tree 확인 → `fetch origin main` → 브랜치 분기)
   - 종료: `python3 scripts/phase_git.py finish --owner <owner> --allow <경로접두사> --message "<msg>" [--push] [--pr]` (파생 파일 및 범위 외 수정 차단 후 커밋/Push/PR 생성)

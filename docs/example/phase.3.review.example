@@ -1,7 +1,7 @@
-[Gate 3 최종 검증]
+[Phase 3 최종 검증]
 - Agent: 06_reviewer_verifier
 
 지시사항:
 1. 전체 계층 CALLABLE 0건, Oracle 9i 비호환 SQL 0건, 4Lv 상호 호출 0건, 전 계층 단방향 규칙 최종 확인.
 2. src/test/에 동일 입력 기준 AS-IS Oracle 프로시저 vs TO-BE Java Service 결과 비교(Diff) 테스트를 작성·실행하세요. (DB 미연결 시 BLOCKED 사유 명시)
-3. 결과를 state/review_report.md에 최종 PASS/FAIL로 기록하고 history/YYYYMMDD_HHMMSS_gate3_review.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요.
+3. 결과를 state/review_report.md에 최종 PASS/FAIL로 기록하고 history/works/YYYYMMDD_HHMMSS_phase3_review.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요.

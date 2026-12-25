@@ -18,5 +18,5 @@
 ## 완료 조건 (Phase 3 진입 게이트)
 - [ ] `state/mapper_requests.md` 내 Phase 2 `OPEN` 항목 **0건**
 - [ ] `state/review_report.md` Gate 2 결과 **`PASS`**
-- [ ] `history/YYYYMMDD_HHMMSS_phase2_slice.md` / `gate2_review.md` 및 동명 `.html` 리포트 (KST) 아카이브 생성 및 `history/INDEX.md` 갱신 (시크릿 제외)
+- [ ] `history/works/YYYYMMDD_HHMMSS_phase2_slice.md` / `phase2_review.md` 및 동명 `.html` 리포트 (KST) 아카이브 생성 및 `history/INDEX.md` 갱신 (시크릿 제외)
 - [ ] `python3 scripts/render_docs_html.py --check` 통과 (`state/*.html` 최신 동기화)

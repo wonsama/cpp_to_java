@@ -8,4 +8,4 @@
 2. docs/sample/archived/는 절대 열람하거나 참조하지 마세요.
 3. 입력 모드(DML-Only/Partial/Full)를 자동 판별하고, DML-Only인 경우 테이블·컬럼·타입·PK 후보는 DML 단서로 역추론하되 확정 불가 항목은 `확인 필요 (DDL 미제공 / 외부 호출 여부 미확정)`으로 표시하고 미호출 항목을 곧바로 [EX-DEAD]로 단정하지 마세요.
 4. 재수행 시 state/call_tree.md §8 스냅샷(SHA-256)으로 신규/변경/유지/미존재를 구분해 기존 ID·상태·registry.md(§2/§3)를 보존 병합하고 호출 그래프·요약 집계는 전체 재계산하세요. (Java/XML 코드 작성 금지)
-5. 작업 완료 후 history/YYYYMMDD_HHMMSS_phase0_analyze.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요. (시크릿 기록 금지)
+5. 작업 완료 후 history/works/YYYYMMDD_HHMMSS_phase0_analyze.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요. (시크릿 기록 금지)

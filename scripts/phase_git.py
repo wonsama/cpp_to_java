@@ -18,7 +18,7 @@ import sys
 
 DERIVED_PATTERNS = [
     re.compile(r"^state/[^/]+\.html$"),
-    re.compile(r"^history/[^/]+\.html$"),
+    re.compile(r"^history/(?:works/)?[^/]+\.html$"),
     re.compile(r"^history/INDEX\.md$"),
 ]
 
@@ -114,7 +114,7 @@ def cmd_finish(args):
                 continue
             if f.startswith("state/requests/"):
                 continue
-            if f.startswith("history/") and f.endswith(f"_{owner}.md"):
+            if (f.startswith("history/works/") or f.startswith("history/")) and f.endswith(f"_{owner}.md"):
                 continue
             if not any(f == pref.rstrip("/") or f.startswith(pref.rstrip("/") + "/") for pref in prefixes):
                 violations.append(f)

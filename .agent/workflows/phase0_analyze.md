@@ -31,5 +31,5 @@
 - [ ] `state/call_tree.md` §8 소스 파일 스냅샷 갱신 완료
 - [ ] `state/registry.md` 초기화(또는 증분 병합, 기존 §2/§3 보존) 완료
 - [ ] Java/XML/DTO 프로덕션 코드 미생성 확인
-- [ ] `history/YYYYMMDD_HHMMSS_phase0_analyze.md` 및 `.html` 리포트 (KST) 아카이브 생성 및 `history/INDEX.md` 갱신 (시크릿 제외)
+- [ ] `history/works/YYYYMMDD_HHMMSS_phase0_analyze.md` 및 `.html` 리포트 (KST) 아카이브 생성 및 `history/INDEX.md` 갱신 (시크릿 제외)
 - [ ] `python3 scripts/render_docs_html.py` 실행으로 `state/*.html` 및 `state/index.html` 동기화 완료

@@ -9,7 +9,7 @@
 
 지시사항:
 1. Phase 1(Shared) 완료를 확인하고, 할당된 inventory 슬라이스(CT-009, CT-010, CT-011, CT-012)만 수행하세요.
-2. Allow Write(TB_INV_HIST, PKG_INVENTORY) 및 본인 이력(history/*_carol.md) 외 파일 수정 금지. Shared/타 도메인은 Read-Only 재사용만 하세요.
+2. Allow Write(TB_INV_HIST, PKG_INVENTORY) 및 본인 이력(history/works/*_carol.md) 외 파일 수정 금지. Shared/타 도메인은 Read-Only 재사용만 하세요.
 3. 누락 쿼리는 단일 파일 대신 state/requests/REQ-inventory-<seq>.md 로 등록하세요.
 4. 브랜치 시작/종료는 scripts/phase_git.py 를 사용하고, 개인 브랜치에서 state/*.html·history/*.html·history/INDEX.md 는 커밋하지 마세요.
-5. 단위 테스트 통과 후 Gate 2 점검 기준(CALLABLE=0, Oracle 9i, Read/CUD 분리, 순환=0)을 확인하고 history/YYYYMMDD_HHMMSS_phase2_slice_carol.md 를 기록하세요.
+5. 단위 테스트 통과 후 Gate 2 점검 기준(CALLABLE=0, Oracle 9i, Read/CUD 분리, 순환=0)을 확인하고 history/works/YYYYMMDD_HHMMSS_phase2_slice_carol.md 를 기록하세요.

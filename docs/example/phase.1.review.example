@@ -1,8 +1,8 @@
-[Gate 1 검증]
+[Phase 1 검증]
 - Agent: 06_reviewer_verifier
 
 지시사항:
 1. src/main/ 프로덕션 코드는 직접 수정하지 마세요.
 2. statementType="CALLABLE" 0건, Oracle 9i 비호환 SQL 0건, 단일 ~Mapper 0건 및 Read/CUD 태그 혼입 0건, 2Lv→Mapper 및 2Lv→2Lv+ 0건, 네이밍·@LegacyRef·jdbcType·[EX-*]/[DDL-INFERRED], registry.md 동기화, mapper_requests.md OPEN 0건을 검사하세요.
 3. ./mvnw test-compile 및 단위 테스트 결과를 포함해 state/review_report.md에 PASS/FAIL(반려 시 파일:라인 + 담당 Agent) 기록하세요.
-4. 작업 완료 후 history/YYYYMMDD_HHMMSS_gate1_review.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요.
+4. 작업 완료 후 history/works/YYYYMMDD_HHMMSS_phase1_review.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요.

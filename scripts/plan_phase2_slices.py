@@ -232,10 +232,10 @@ def render_slice_phase(sl, input_dir: str, exclude_dir: str) -> str:
             "",
             "지시사항:",
             f"1. Phase 1(Shared) 완료를 확인하고, 할당된 {sl['domain']} 슬라이스({ids_str})만 수행하세요.",
-            f"2. Allow Write({allow_str}) 및 본인 이력(history/*_{sl['owner']}.md) 외 파일 수정 금지. Shared/타 도메인은 Read-Only 재사용만 하세요.",
+            f"2. Allow Write({allow_str}) 및 본인 이력(history/works/*_{sl['owner']}.md) 외 파일 수정 금지. Shared/타 도메인은 Read-Only 재사용만 하세요.",
             f"3. 누락 쿼리는 단일 파일 대신 state/requests/REQ-{sl['domain']}-<seq>.md 로 등록하세요.",
             f"4. 브랜치 시작/종료는 scripts/phase_git.py 를 사용하고, 개인 브랜치에서 state/*.html·history/*.html·history/INDEX.md 는 커밋하지 마세요.",
-            f"5. 단위 테스트 통과 후 Gate 2 점검 기준(CALLABLE=0, Oracle 9i, Read/CUD 분리, 순환=0)을 확인하고 history/YYYYMMDD_HHMMSS_phase2_slice_{sl['owner']}.md 를 기록하세요.",
+            f"5. 단위 테스트 통과 후 Gate 2 점검 기준(CALLABLE=0, Oracle 9i, Read/CUD 분리, 순환=0)을 확인하고 history/works/YYYYMMDD_HHMMSS_phase2_slice_{sl['owner']}.md 를 기록하세요.",
             "",
         ]
     )

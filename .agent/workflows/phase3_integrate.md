@@ -13,7 +13,7 @@
    - 전체 계층 `statementType="CALLABLE"` **0건** 최종 확인
    - 동일 입력으로 AS-IS Oracle 프로시저 vs TO-BE Java Service 결과를 비교하는 **병행 검증(Diff) 테스트**를 `src/test/`에 작성 및 통과 확인
    - `state/review_report.md`에 최종 `PASS` / `FAIL` 기록
-   - `history/YYYYMMDD_HHMMSS_phase3_integrate.md` / `gate3_review.md` 및 동명 `.html` 리포트 (KST) 아카이브 생성 및 `history/INDEX.md` 갱신 (시크릿 제외)
+   - `history/works/YYYYMMDD_HHMMSS_phase3_integrate.md` / `phase3_review.md` 및 동명 `.html` 리포트 (KST) 아카이브 생성 및 `history/INDEX.md` 갱신 (시크릿 제외)
    - `python3 scripts/render_docs_html.py --check` 통과 (`state/*.html` 최신 동기화)
 
 ## 후속 고도화 (Post-Migration)

@@ -56,9 +56,9 @@ STAGE_SPECS = {
         "required_fields": ["Agents", "Input Dir", "Exclude Dir"],
         "expected_agents": ["02_core_mapper_lv1", "03_leaf_logic_lv2"],
     },
-    "[Gate 1 검증]": {
-        "stage_key": "gate1_review",
-        "legacy_keys": [],
+    "[Phase 1 검증]": {
+        "stage_key": "phase1_review",
+        "legacy_keys": ["gate1_review"],
         "required_fields": ["Agent"],
         "expected_agents": ["06_reviewer_verifier"],
     },
@@ -68,9 +68,9 @@ STAGE_SPECS = {
         "required_fields": ["Agents"],
         "expected_agents": ["04_facade_lv3"],
     },
-    "[Gate 2 검증]": {
-        "stage_key": "gate2_review",
-        "legacy_keys": [],
+    "[Phase 2 검증]": {
+        "stage_key": "phase2_review",
+        "legacy_keys": ["gate2_review"],
         "required_fields": ["Agent"],
         "expected_agents": ["06_reviewer_verifier"],
     },
@@ -80,12 +80,18 @@ STAGE_SPECS = {
         "required_fields": ["Agents"],
         "expected_agents": ["05_orchestrator_lv4"],
     },
-    "[Gate 3 최종 검증]": {
-        "stage_key": "gate3_review",
-        "legacy_keys": [],
+    "[Phase 3 최종 검증]": {
+        "stage_key": "phase3_review",
+        "legacy_keys": ["gate3_review"],
         "required_fields": ["Agent"],
         "expected_agents": ["06_reviewer_verifier"],
     },
+}
+
+HEADER_ALIASES = {
+    "[Gate 1 검증]": "[Phase 1 검증]",
+    "[Gate 2 검증]": "[Phase 2 검증]",
+    "[Gate 3 최종 검증]": "[Phase 3 최종 검증]",
 }
 
 
@@ -249,7 +255,7 @@ def validate(phase_path: Path, index_path: Path, call_tree_path: Path):
         return result, 1
 
     non_empty = [ln.strip() for ln in content.splitlines() if ln.strip()]
-    header = non_empty[0]
+    header = HEADER_ALIASES.get(non_empty[0], non_empty[0])
     result["header"] = header
 
     if header not in STAGE_SPECS:
@@ -320,19 +326,24 @@ def validate(phase_path: Path, index_path: Path, call_tree_path: Path):
     diff = compute_snapshot_diff(call_tree_path, source_files) if spec["stage_key"] == "phase0_analyze" else None
     result["snapshot_diff"] = diff
 
-    previous_runs = find_previous_runs(index_path, spec["stage_key"], spec.get("legacy_keys", []), header)
+    previous_runs = sorted(
+        find_previous_runs(index_path, spec["stage_key"], spec.get("legacy_keys", []), header),
+        key=lambda r: r["timestamp"],
+        reverse=True,
+    )
     result["previous_runs"] = previous_runs
 
     inferred_mode = fields.get("Mode") or (infer_mode(source_files) if input_dir else "INHERIT")
     env_profile = os.environ.get("SPRING_PROFILES_ACTIVE", "").strip()
     inferred_profile = explicit_profile or (env_profile if env_profile in VALID_PROFILES else "local")
-    inferred_prev = previous_runs[-1]["log_file"] if previous_runs else "none"
+    latest_prev = previous_runs[0] if previous_runs else None
+    inferred_prev = latest_prev["log_file"] if latest_prev else "none"
 
     if explicit_run_type:
         inferred_run_type = explicit_run_type
-    elif not previous_runs:
+    elif not latest_prev:
         inferred_run_type = "NEW"
-    elif "FAIL" in previous_runs[-1]["result"].upper():
+    elif "FAIL" in latest_prev["result"].upper():
         inferred_run_type = "FIX"
     elif diff and (diff["added"] or diff["modified"] or diff["missing"]) and diff["unchanged"]:
         inferred_run_type = "PARTIAL"

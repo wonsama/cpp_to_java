@@ -9,4 +9,4 @@
 3. 02_core_mapper_lv1: Main Table 기준 ~ReadMapper/~CudMapper(Java+XML 2종 분리)/DTO(*Cond/*Req/*Res)/1Lv(~Select→Read, ~Update→Cud) 구현 및 state/registry.md 즉시 갱신. DDL 미제공 추론 필드는 @LegacyNote("[DDL-INFERRED] ...") 표기.
 4. 03_leaf_logic_lv2: state/registry.md 선조회 후 1Lv만 호출하는 Leaf 2Lv(~Procedure/~Function) 구현. 누락 쿼리는 XML 직접 수정 대신 state/mapper_requests.md에 등록.
 5. 02_core_mapper_lv1이 state/mapper_requests.md의 OPEN 항목을 일괄 반영하고 DONE 및 registry.md 동기화.
-6. 작업 완료 후 history/YYYYMMDD_HHMMSS_phase1_shared.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요. (시크릿 기록 금지)
+6. 작업 완료 후 history/works/YYYYMMDD_HHMMSS_phase1_shared.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요. (시크릿 기록 금지)

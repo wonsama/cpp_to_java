@@ -4,7 +4,7 @@ description: >-
   루트 `.phase` 파일 설정과 `docs/example/GUIDE.md` 프롬프트 규격에 따라 전환 Phase 또는 품질 Gate를 실행합니다.
   `.phase` 형식 검증(미치환 `{...}` 변수 및 필수 필드 누락 차단), `history/INDEX.md` 기준 동일 단계 재수행 경고 및 최초 1회 확인,
   도메인 슬라이스(Owner/Domain/Allow Write) 기반 Phase 2 병렬 수행, `history/` 아카이브(`.md`/`.html`), `state/*.html` 동기화,
-  다음 단계 `.phase` 자동 갱신 및 10초 중단 유예 후 `gate3_review`까지의 순차 자동 연쇄 실행(이슈 시 즉시 중단 및 리포트)을 수행합니다.
+  다음 단계 `.phase` 자동 갱신 및 대기 없는 `phase3_review`까지의 순차 자동 연쇄 실행(이슈 시 즉시 중단 및 리포트)을 수행합니다.
   사용자가 `/phase` 또는 `.phase` 기반 단계 실행을 요청할 때 사용하세요.
 ---
 
@@ -57,11 +57,11 @@ python3 .agent/skills/phase/scripts/validate_phase.py
 | :--- | :--- | :--- | :--- | :--- |
 | `[Phase 0 실행]` | `phase0_analyze` | `wave0_analyze` | `.agent/workflows/phase0_analyze.md` | `01_analyzer_labeler` |
 | `[Phase 1 실행]` | `phase1_shared` | `wave1_lv1_lv2` | `.agent/workflows/phase1_shared.md` | `02_core_mapper_lv1`, `03_leaf_logic_lv2` |
-| `[Gate 1 검증]` | `gate1_review` | - | `.agent/workflows/phase1_shared.md` | `06_reviewer_verifier` |
+| `[Phase 1 검증]` | `phase1_review` | `gate1_review` | `.agent/workflows/phase1_shared.md` | `06_reviewer_verifier` |
 | `[Phase 2 실행]` | `phase2_slice` | `wave2_lv3` | `.agent/workflows/phase2_slice.md` | `04_facade_lv3` (+ 요청 시 `02_core_mapper_lv1`) |
-| `[Gate 2 검증]` | `gate2_review` | - | `.agent/workflows/phase2_slice.md` | `06_reviewer_verifier` |
+| `[Phase 2 검증]` | `phase2_review` | `gate2_review` | `.agent/workflows/phase2_slice.md` | `06_reviewer_verifier` |
 | `[Phase 3 실행]` | `phase3_integrate` | `wave3_lv4` | `.agent/workflows/phase3_integrate.md` | `05_orchestrator_lv4` (+ 요청 시 `02_core_mapper_lv1`) |
-| `[Gate 3 최종 검증]` | `gate3_review` | - | `.agent/workflows/phase3_integrate.md` | `06_reviewer_verifier` |
+| `[Phase 3 최종 검증]` | `phase3_review` | `gate3_review` | `.agent/workflows/phase3_integrate.md` | `06_reviewer_verifier` |
 
 - `DML-Only` 모드에서는 확정 불가 항목을 추측하지 말고 `확인 필요` / `@LegacyNote("[DDL-INFERRED] ...")`로 기록합니다.
 - `01_analyzer_labeler`와 `06_reviewer_verifier`는 `src/main/` 프로덕션 코드를 수정하지 않습니다.
@@ -69,25 +69,23 @@ python3 .agent/skills/phase/scripts/validate_phase.py
 ### Step 5. 실행 이력 · HTML 동기화 · `.phase` 자동 갱신
 
 1. `state/*.md` 변경 시 `python3 scripts/render_docs_html.py` 실행 (`state/*.html`, `state/index.html` 동기화)
-2. `history/YYYYMMDD_HHMMSS_<stage>[_<owner>].md` 로그 작성
-3. `history/INDEX.md` 갱신 (`stage` 컬럼에 위 표의 `stage` 키 기록)
+2. `history/works/YYYYMMDD_HHMMSS_<stage>[_<owner>].md` 로그 작성
+3. `history/INDEX.md` **최상단(최신순)** 갱신 (`stage` 컬럼에 위 표의 `stage` 키 기록)
 4. `python3 scripts/render_history_html.py` 실행 (`history/*.html`, `history/index.html` 동기화)
    - *멀티 작업자 브랜치(`Owner` 지정) 작업 시에는 `state/*.html`, `history/*.html`, `history/INDEX.md` 커밋을 생략하고 개별 `.md`만 커밋합니다 (`main` 병합/CI 시 재생성).*
 5. **`.phase` 다음 단계 자동 갱신 (`DONE`/`PASS` 시):**
    - `phase0_analyze` → `docs/example/phase.1.example` (`[Phase 1 실행]`)
-   - `phase1_shared` → `docs/example/phase.gate1.example` (`[Gate 1 검증]`)
-   - `gate1_review` → `docs/example/phase.2.example` (`[Phase 2 실행]`) *(또는 `scripts/plan_phase2_slices.py`로 담당자별 `state/slices/<domain>.phase` 분배)*
-   - `phase2_slice` → `docs/example/phase.gate2.example` (`[Gate 2 검증]`)
-   - `gate2_review` → `docs/example/phase.3.example` (`[Phase 3 실행]`)
-   - `phase3_integrate` → `docs/example/phase.gate3.example` (`[Gate 3 최종 검증]`)
-   - `gate3_review` → 전체 완료 안내 (`.phase` 유지, 연쇄 종료)
+   - `phase1_shared` → `docs/example/phase.1.review.example` (`[Phase 1 검증]`)
+   - `phase1_review` → `docs/example/phase.2.example` (`[Phase 2 실행]`) *(또는 `scripts/plan_phase2_slices.py`로 담당자별 `state/slices/<domain>.phase` 분배)*
+   - `phase2_slice` → `docs/example/phase.2.review.example` (`[Phase 2 검증]`)
+   - `phase2_review` → `docs/example/phase.3.example` (`[Phase 3 실행]`)
+   - `phase3_integrate` → `docs/example/phase.3.review.example` (`[Phase 3 최종 검증]`)
+   - `phase3_review` → 전체 완료 안내 (`.phase` 유지, 연쇄 종료)
 
-### Step 6. 자동 연쇄 실행 (10초 중단 유예) 및 이슈 중단
+### Step 6. 자동 연쇄 실행 (대기 없음) 및 이슈 중단
 
 1. **이슈 발생 시 즉시 중단 (`Hard Stop`) 및 리포트:**
-   - `validate_phase.py` `exit=1`, Gate `FAIL`/`BLOCKED`, `./mvnw test-compile`·`test`·Diff 실패, Subagent 오류/누락, HTML `--check` 실패 시 무한 재수정 없이 중단하고 실패 단계·사유·`파일:라인`·담당 Agent·재현 명령·재개 방법을 기록합니다. (`.phase`는 현재 단계 유지)
-2. **정상 완료 시 10초 중단 유예 후 다음 단계 자동 진행:**
-   - 안내 문구 출력 후 `schedule(DurationSeconds=10, TimerCondition="any")`로 대기합니다 *(단일 실행 명시 시 생략)*.
-   - **10초 내 입력:** 타이머 자동 취소(중단). 추후 `/phase`로 재개.
-   - **10초 무응답:** 다음 단계 자동 실행 *(최초 1회 `WARN_RERUN` 승인 유지)*.
-   - **`schedule` 미지원 환경 Fallback (예: Codex 등):** 자동 대기 대신 다음 단계 진행 여부(`Y/N`)를 사용자에게 확인받은 뒤 진행합니다.
+   - `validate_phase.py` `exit=1`, Review `FAIL`/`BLOCKED`, `./mvnw test-compile`·`test`·Diff 실패, Subagent 오류/누락, HTML `--check` 실패 시 무한 재수정 없이 중단하고 실패 단계·사유·`파일:라인`·담당 Agent·재현 명령·재개 방법을 기록합니다. (`.phase`는 현재 단계 유지)
+2. **정상 완료 시 즉시 다음 단계 자동 진행:**
+   - `DONE`/`PASS`이고 사용자가 `"이번 단계만 실행"` 등 단일 실행을 명시하지 않았다면 **별도 대기 없이 바로 Step 1부터 다음 단계(`.phase`)를 실행**합니다 *(최초 1회 `WARN_RERUN` 승인 유지)*.
+   - `phase3_review` 완료 시 최종 완료 안내 후 연쇄를 종료합니다.
