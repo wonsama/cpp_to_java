@@ -1,0 +1,11 @@
+spring:
+  datasource:
+    driver-class-name: oracle.jdbc.OracleDriver
+    url: ${ORACLE9I_JDBC_URL}
+    username: ${ORACLE9I_USERNAME}
+    password: ${ORACLE9I_PASSWORD}
+    hikari:
+      connection-test-query: SELECT 1 FROM DUAL
+      maximum-pool-size: 10
+      minimum-idle: 2
+      # ojdbc6 + Oracle 9i 환경에서 ORA-01017 발생 시 JVM 옵션 -Doracle.jdbc.thinLogonCapability=o3 적용 검토

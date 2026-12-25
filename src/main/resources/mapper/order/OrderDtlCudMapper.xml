@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.wonsama.mapper.order.OrderDtlCudMapper">
+
+    <!-- [DDL-INFERRED] TB_ORDER_DTL 단건 등록 (PKG_ORDER.PROC_CREATE_ORDER_ITEM) -->
+    <insert id="insertOrderDtl" parameterType="dev.wonsama.dto.order.OrderDtlInsertReq">
+        INSERT INTO TB_ORDER_DTL (
+            ORDER_NO,
+            LINE_SEQ,
+            ITEM_CD,
+            ORDER_QTY,
+            UNIT_PRICE,
+            DISCOUNT_RATE,
+            LINE_GROSS_AMT,
+            LINE_DISC_AMT,
+            LINE_TAX_AMT,
+            LINE_NET_AMT,
+            LINE_STATUS,
+            REG_DT
+        ) VALUES (
+            #{orderNo, jdbcType=VARCHAR},
+            #{lineSeq, jdbcType=NUMERIC},
+            #{itemCd, jdbcType=VARCHAR},
+            #{orderQty, jdbcType=NUMERIC},
+            #{unitPrice, jdbcType=NUMERIC},
+            NVL(#{discountRate, jdbcType=NUMERIC}, 0),
+            #{lineGrossAmt, jdbcType=NUMERIC},
+            #{lineDiscAmt, jdbcType=NUMERIC},
+            #{lineTaxAmt, jdbcType=NUMERIC},
+            #{lineNetAmt, jdbcType=NUMERIC},
+            NVL(#{lineStatus, jdbcType=VARCHAR}, 'ACTIVE'),
+            SYSDATE
+        )
+    </insert>
+
+    <!-- [DDL-INFERRED] TB_ORDER_DTL 상태 갱신 (PKG_INVENTORY.PROC_RELEASE_ORDER_STOCK, UPD_DT 미관측) -->
+    <update id="updateOrderDtlStatus" parameterType="dev.wonsama.dto.order.OrderDtlStatusUpdateReq">
+        UPDATE TB_ORDER_DTL
+           SET LINE_STATUS = #{lineStatus, jdbcType=VARCHAR}
+         WHERE ORDER_NO    = #{orderNo, jdbcType=VARCHAR}
+           AND LINE_SEQ    = #{lineSeq, jdbcType=NUMERIC}
+    </update>
+
+</mapper>

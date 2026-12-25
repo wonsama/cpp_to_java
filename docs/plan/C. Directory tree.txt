@@ -1,0 +1,38 @@
+project-root/
+├── AGENTS.md                          # 전역 규칙 (4계층 아키텍처, CALLABLE 금지, 병렬 충돌 방지 헌법)
+├── GEMINI.md                          # 프로젝트 컨텍스트 요약 (JDK/Spring/MyBatis/Oracle 버전 및 빌드 규칙)
+├── .agent/
+│   ├── agents/                        # 6개 역할별 시스템 프롬프트
+│   │   ├── 01_analyzer_labeler.md
+│   │   ├── 02_core_mapper_lv1.md
+│   │   ├── 03_leaf_logic_lv2.md
+│   │   ├── 04_facade_lv3.md
+│   │   ├── 05_orchestrator_lv4.md
+│   │   └── 06_reviewer_verifier.md
+│   ├── rules/                         # Agent 공통 참조 제약 규칙
+│   │   ├── naming_conventions.md      # select*/insert*, ~Select/~Update/~Procedure/~Facade/~Orchestrator
+│   │   └── exception_labels.md        # [EX-PERF], [EX-DBFUNC], [EX-TX], [EX-DYN], [EX-DEAD] 기준
+│   └── workflows/                     # 단계별 실행 가이드 (반복 호출용)
+│       ├── wave0_analyze.md
+│       ├── wave1_lv1_lv2.md
+│       ├── wave2_lv3.md
+│       └── wave3_lv4.md
+├── docs/                              # 모든 Agent가 공유하는 단일 진실 공급원(SSOT)
+│   ├── oracle_to_java_migration_plan.md
+│   ├── agent_separation_plan.md
+│   ├── call_tree.md                   # 01 Agent 작성: Call Tree, Depth, 1Lv~4Lv 분류, 예외 라벨
+│   ├── registry.md                    # 02 Agent 갱신: 1Lv 메서드/DTO 중앙 레지스트리 (중복 생성 방지)
+│   ├── mapper_requests.md             # 03~05 Agent 요청 → 02 Agent 처리용 쿼리 추가 큐
+│   └── review_report.md               # 06 Agent 작성: 단계별 게이트 PASS/FAIL 및 수정 지시서
+└── src/
+    ├── main/
+    │   ├── java/.../
+    │   │   ├── dto/                   # 역할 기반 DTO (*Cond, *Req, *Res)
+    │   │   ├── mapper/                # Main Table 기준 단일 Mapper 인터페이스
+    │   │   └── service/
+    │   │       ├── lv1/               # ~Select, ~Update
+    │   │       ├── lv2/               # ~Procedure, ~Function (Leaf)
+    │   │       ├── lv3/               # ~Facade (구 ~Process)
+    │   │       └── lv4/               # ~Orchestrator (구 ~MixIn)
+    │   └── resources/mapper/          # Main Table 기준 단일 Mapper.xml
+    └── test/                          # 06 Agent 작성: AS-IS Oracle vs TO-BE Java Diff 검증 테스트

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.wonsama.mapper.inventory.InvHistReadMapper">
+
+    <!-- [EX-DBFUNC] SEQ_INV_HIST.NEXTVAL 비-CALLABLE 래핑 (UC-DDL-08 시퀀스 속성 확인 필요) -->
+    <!-- [RW-PRIMARY] 추후 R/W DataSource 물리 분리 시 Primary(RW) 커넥션 사용 필수 -->
+    <select id="selectOneNextInvHistId" resultType="java.lang.Long">
+        SELECT SEQ_INV_HIST.NEXTVAL
+          FROM DUAL
+    </select>
+
+</mapper>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.wonsama.mapper.inventory.ItemCudMapper">
+
+    <!-- [DDL-INFERRED] TB_ITEM 재고 수량 갱신 (PROC_ADJUST_STOCK) -->
+    <update id="updateItemStockQty" parameterType="dev.wonsama.dto.inventory.ItemStockUpdateReq">
+        UPDATE TB_ITEM
+           SET STOCK_QTY = #{stockQty, jdbcType=NUMERIC},
+               UPD_DT    = SYSDATE
+         WHERE ITEM_CD   = #{itemCd, jdbcType=VARCHAR}
+    </update>
+
+</mapper>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.wonsama.mapper.common.CustCudMapper">
+
+    <!-- [DDL-INFERRED] TB_CUST 여신 사용 잔액 가산 (PROC_PLACE_ORDER_MAIN) -->
+    <update id="updateCustBalanceAdd" parameterType="dev.wonsama.dto.common.CustBalanceUpdateReq">
+        UPDATE TB_CUST
+           SET BALANCE_AMT = BALANCE_AMT + #{amount, jdbcType=NUMERIC},
+               UPD_DT      = SYSDATE
+         WHERE CUST_ID     = #{custId, jdbcType=VARCHAR}
+    </update>
+
+    <!-- [DDL-INFERRED] TB_CUST 여신 사용 잔액 차감, 0 하한 (PROC_CANCEL_ORDER, Oracle 9i CASE 호환) -->
+    <update id="updateCustBalanceSubtractFloorZero" parameterType="dev.wonsama.dto.common.CustBalanceUpdateReq">
+        UPDATE TB_CUST
+           SET BALANCE_AMT = CASE
+                                 WHEN BALANCE_AMT - #{amount, jdbcType=NUMERIC} &lt; 0 THEN 0
+                                 ELSE BALANCE_AMT - #{amount, jdbcType=NUMERIC}
+                             END,
+               UPD_DT      = SYSDATE
+         WHERE CUST_ID     = #{custId, jdbcType=VARCHAR}
+    </update>
+
+</mapper>

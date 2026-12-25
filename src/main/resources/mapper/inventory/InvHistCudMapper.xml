@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.wonsama.mapper.inventory.InvHistCudMapper">
+
+    <!-- [DDL-INFERRED] TB_INV_HIST 단건 등록 (PKG_INVENTORY.PROC_ADJUST_STOCK) -->
+    <insert id="insertInvHist" parameterType="dev.wonsama.dto.inventory.InvHistInsertReq">
+        INSERT INTO TB_INV_HIST (
+            HIST_ID,
+            ITEM_CD,
+            ORDER_NO,
+            MOVE_TYPE,
+            MOVE_QTY,
+            BEFORE_QTY,
+            AFTER_QTY,
+            REMARK,
+            REG_DT
+        ) VALUES (
+            #{histId, jdbcType=NUMERIC},
+            #{itemCd, jdbcType=VARCHAR},
+            #{orderNo, jdbcType=VARCHAR},
+            #{moveType, jdbcType=VARCHAR},
+            #{moveQty, jdbcType=NUMERIC},
+            #{beforeQty, jdbcType=NUMERIC},
+            #{afterQty, jdbcType=NUMERIC},
+            SUBSTR(#{remark, jdbcType=VARCHAR}, 1, 200),
+            SYSDATE
+        )
+    </insert>
+
+</mapper>

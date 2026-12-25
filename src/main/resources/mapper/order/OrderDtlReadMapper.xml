@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.wonsama.mapper.order.OrderDtlReadMapper">
+
+    <!-- [DDL-INFERRED] TB_ORDER_DTL ACTIVE 라인 조회 (PKG_INVENTORY.PROC_RELEASE_ORDER_STOCK) -->
+    <select id="selectListActiveOrderDtls" resultType="dev.wonsama.dto.order.OrderDtlRes">
+        SELECT ORDER_NO,
+               LINE_SEQ,
+               ITEM_CD,
+               ORDER_QTY,
+               UNIT_PRICE,
+               DISCOUNT_RATE,
+               LINE_GROSS_AMT,
+               LINE_DISC_AMT,
+               LINE_TAX_AMT,
+               LINE_NET_AMT,
+               LINE_STATUS,
+               REG_DT
+          FROM TB_ORDER_DTL
+         WHERE ORDER_NO    = #{orderNo, jdbcType=VARCHAR}
+           AND LINE_STATUS = 'ACTIVE'
+         ORDER BY LINE_SEQ
+    </select>
+
+</mapper>

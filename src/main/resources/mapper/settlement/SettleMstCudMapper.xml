@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.wonsama.mapper.settlement.SettleMstCudMapper">
+
+    <!-- [EX-PERF] FORALL UPDATE 대체 (PROC_AGG_CUST_DAILY) -->
+    <update id="updateSettleMst" parameterType="dev.wonsama.dto.settlement.SettleMstSaveReq">
+        UPDATE TB_SETTLE_MST
+           SET ORDER_CNT     = #{orderCnt, jdbcType=NUMERIC},
+               GROSS_AMT     = #{grossAmt, jdbcType=NUMERIC},
+               DISCOUNT_AMT  = #{discountAmt, jdbcType=NUMERIC},
+               TAX_AMT       = #{taxAmt, jdbcType=NUMERIC},
+               NET_AMT       = #{netAmt, jdbcType=NUMERIC},
+               SETTLE_STATUS = NVL(#{settleStatus, jdbcType=VARCHAR}, 'DONE'),
+               UPD_DT        = SYSDATE
+         WHERE SETTLE_DATE   = #{settleDate, jdbcType=VARCHAR}
+           AND CUST_ID       = #{custId, jdbcType=VARCHAR}
+    </update>
+
+    <!-- [EX-PERF] BULK_ROWCOUNT=0 INSERT 대체 (PROC_AGG_CUST_DAILY) -->
+    <insert id="insertSettleMst" parameterType="dev.wonsama.dto.settlement.SettleMstSaveReq">
+        INSERT INTO TB_SETTLE_MST (
+            SETTLE_DATE,
+            CUST_ID,
+            SETTLE_NO,
+            ORDER_CNT,
+            GROSS_AMT,
+            DISCOUNT_AMT,
+            TAX_AMT,
+            NET_AMT,
+            SETTLE_STATUS,
+            REG_DT
+        ) VALUES (
+            #{settleDate, jdbcType=VARCHAR},
+            #{custId, jdbcType=VARCHAR},
+            #{settleNo, jdbcType=VARCHAR},
+            #{orderCnt, jdbcType=NUMERIC},
+            #{grossAmt, jdbcType=NUMERIC},
+            #{discountAmt, jdbcType=NUMERIC},
+            #{taxAmt, jdbcType=NUMERIC},
+            #{netAmt, jdbcType=NUMERIC},
+            NVL(#{settleStatus, jdbcType=VARCHAR}, 'DONE'),
+            SYSDATE
+        )
+    </insert>
+
+    <!-- [EX-PERF] Oracle 9i 호환 MERGE (양쪽 절 필수, DELETE WHERE 미사용, settleNo 사전 채번 전달) -->
+    <update id="mergeSettleMst" parameterType="dev.wonsama.dto.settlement.SettleMstSaveReq">
+        MERGE INTO TB_SETTLE_MST T
+        USING (
+            SELECT #{settleDate, jdbcType=VARCHAR}  AS SETTLE_DATE,
+                   #{custId, jdbcType=VARCHAR}      AS CUST_ID,
+                   #{settleNo, jdbcType=VARCHAR}    AS SETTLE_NO,
+                   #{orderCnt, jdbcType=NUMERIC}    AS ORDER_CNT,
+                   #{grossAmt, jdbcType=NUMERIC}    AS GROSS_AMT,
+                   #{discountAmt, jdbcType=NUMERIC} AS DISCOUNT_AMT,
+                   #{taxAmt, jdbcType=NUMERIC}      AS TAX_AMT,
+                   #{netAmt, jdbcType=NUMERIC}      AS NET_AMT,
+                   NVL(#{settleStatus, jdbcType=VARCHAR}, 'DONE') AS SETTLE_STATUS
+              FROM DUAL
+        ) S
+           ON (T.SETTLE_DATE = S.SETTLE_DATE AND T.CUST_ID = S.CUST_ID)
+         WHEN MATCHED THEN
+              UPDATE SET T.ORDER_CNT     = S.ORDER_CNT,
+                         T.GROSS_AMT     = S.GROSS_AMT,
+                         T.DISCOUNT_AMT  = S.DISCOUNT_AMT,
+                         T.TAX_AMT       = S.TAX_AMT,
+                         T.NET_AMT       = S.NET_AMT,
+                         T.SETTLE_STATUS = S.SETTLE_STATUS,
+                         T.UPD_DT        = SYSDATE
+         WHEN NOT MATCHED THEN
+              INSERT (
+                  SETTLE_DATE,
+                  CUST_ID,
+                  SETTLE_NO,
+                  ORDER_CNT,
+                  GROSS_AMT,
+                  DISCOUNT_AMT,
+                  TAX_AMT,
+                  NET_AMT,
+                  SETTLE_STATUS,
+                  REG_DT
+              ) VALUES (
+                  S.SETTLE_DATE,
+                  S.CUST_ID,
+                  S.SETTLE_NO,
+                  S.ORDER_CNT,
+                  S.GROSS_AMT,
+                  S.DISCOUNT_AMT,
+                  S.TAX_AMT,
+                  S.NET_AMT,
+                  S.SETTLE_STATUS,
+                  SYSDATE
+              )
+    </update>
+
+</mapper>

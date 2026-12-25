@@ -1,0 +1,7 @@
+[Gate 2 검증]
+- Agent: 06_reviewer_verifier
+
+지시사항:
+1. src/main/ 직접 수정 금지.
+2. 3Lv 간 순환 참조 0건(단방향 Depth 준수), 3Lv→Mapper 및 3Lv→4Lv 0건, [EX-TX] 별도 빈 REQUIRES_NEW 분리, @LegacyRef/[EX-*] 누락 0건, Oracle 9i 호환성, mapper_requests.md OPEN 0건을 검증하세요.
+3. 결과를 state/review_report.md에 PASS/FAIL로 기록하고 history/YYYYMMDD_HHMMSS_gate2_review.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요.

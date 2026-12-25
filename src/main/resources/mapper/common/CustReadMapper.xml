@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.wonsama.mapper.common.CustReadMapper">
+
+    <!-- [DDL-INFERRED] TB_CUST 단건 조회 (FUNC_GET_DISCOUNT_RATE / PROC_VALIDATE_ORDER_CREDIT) -->
+    <select id="selectOneCustById" resultType="dev.wonsama.dto.common.CustRes">
+        SELECT CUST_ID,
+               CUST_NAME,
+               CUST_GRADE,
+               CUST_STATUS,
+               CREDIT_LIMIT,
+               BALANCE_AMT,
+               UPD_DT
+          FROM TB_CUST
+         WHERE CUST_ID = #{custId, jdbcType=VARCHAR}
+    </select>
+
+</mapper>

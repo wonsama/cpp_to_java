@@ -1,0 +1,13 @@
+spring:
+  application:
+    name: cpp-to-java-migration
+  profiles:
+    active: local
+
+mybatis:
+  mapper-locations: classpath:mapper/**/*.xml
+  type-aliases-package: dev.wonsama.dto
+  configuration:
+    map-underscore-to-camel-case: true
+    # 보조 안전망 (AGENTS.md 원칙상 XML 개별 파라미터의 jdbcType 명시는 필수 유지)
+    jdbc-type-for-null: 'NULL'

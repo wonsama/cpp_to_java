@@ -1,0 +1,9 @@
+[Wave 2 실행]
+- Agents: 04_facade_lv3 (Call Depth 오름차순 병렬) + 필요 시 02_core_mapper_lv1
+
+지시사항:
+1. Gate 1 PASS 여부를 먼저 확인하세요. (.agent/workflows/wave2_lv3.md 준수)
+2. Call Depth 단방향 규칙 하에 3Lv(~Facade)를 구현하고, IN/OUT 겸용 파라미터는 입력 DTO/반환 객체로 분리하세요.
+3. [EX-TX] (PRAGMA AUTONOMOUS_TRANSACTION)는 self-invocation 없이 별도 Spring Bean의 @Transactional(propagation = Propagation.REQUIRES_NEW)로 분리하세요.
+4. 누락 쿼리는 state/mapper_requests.md에 등록하고 02_core_mapper_lv1이 반영하도록 위임하세요.
+5. 작업 완료 후 history/YYYYMMDD_HHMMSS_wave2_lv3.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요.

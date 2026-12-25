@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.wonsama.mapper.common.AuditLogCudMapper">
+
+    <!-- [DDL-INFERRED] TB_AUDIT_LOG 단건 등록 (PKG_COMMON_UTIL.PROC_WRITE_AUDIT_LOG) -->
+    <insert id="insertAuditLog" parameterType="dev.wonsama.dto.common.AuditLogInsertReq">
+        INSERT INTO TB_AUDIT_LOG (
+            LOG_ID,
+            PKG_NAME,
+            PROC_NAME,
+            LOG_LEVEL,
+            ERR_CODE,
+            REF_KEY,
+            LOG_MSG,
+            REG_DT
+        ) VALUES (
+            #{logId, jdbcType=NUMERIC},
+            SUBSTR(NVL(#{pkgName, jdbcType=VARCHAR}, 'UNKNOWN'), 1, 50),
+            SUBSTR(NVL(#{procName, jdbcType=VARCHAR}, 'UNKNOWN'), 1, 80),
+            NVL(#{logLevel, jdbcType=VARCHAR}, 'INFO'),
+            #{errCode, jdbcType=NUMERIC},
+            SUBSTR(#{refKey, jdbcType=VARCHAR}, 1, 50),
+            SUBSTR(NVL(#{logMsg, jdbcType=VARCHAR}, '(empty message)'), 1, 1000),
+            SYSDATE
+        )
+    </insert>
+
+</mapper>
