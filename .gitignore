@@ -8,7 +8,7 @@ target/
 
 # Local environment / secrets
 .env
-.wave
+.phase
 *.local.yml
 
 # IDEs / OS

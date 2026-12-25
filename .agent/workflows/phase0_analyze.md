@@ -1,4 +1,4 @@
-# Workflow: Wave 0 — AS-IS 분석 및 기준선 확립
+# Workflow: Phase 0 — AS-IS 분석 및 기준선 확립
 
 - **투입 Agent:** `01_analyzer_labeler` (단일 실행)
 - **목표:** 전체 대상 Oracle Package Procedure/Function의 Call Tree, Depth, 목표 계층(`1Lv~4Lv`), 예외 라벨(`[EX-*]`), `state/registry.md` 초기 인덱스 확정
@@ -25,11 +25,11 @@
 - **`Caller`, `Fan-in/Fan-out`, 순환 참조(DFS), `[EX-DEAD]` 후보, Mermaid 그래프, §1 요약 건수는 전체 대상 기준으로 재계산**한다.
 - `history/` `.md`/`.html` 리포트에 `Added / Modified / Unchanged / Missing` Diff 요약을 포함한다.
 
-## 완료 조건 (Wave 1 진입 게이트)
+## 완료 조건 (Phase 1 진입 게이트)
 - [ ] `state/call_tree.md` 작성 완료 및 누락/미확인(`확인 필요`) 호출 **0건** *(DML-Only 모드에서는 에스컬레이션 사유 명시)*
 - [ ] `[EX-*]` 라벨 및 권장 대체안 기록 완료
 - [ ] `state/call_tree.md` §8 소스 파일 스냅샷 갱신 완료
 - [ ] `state/registry.md` 초기화(또는 증분 병합, 기존 §2/§3 보존) 완료
 - [ ] Java/XML/DTO 프로덕션 코드 미생성 확인
-- [ ] `history/YYYYMMDD_HHMMSS_wave0_analyze.md` 및 `.html` 리포트 (KST) 아카이브 생성 및 `history/INDEX.md` 갱신 (시크릿 제외)
+- [ ] `history/YYYYMMDD_HHMMSS_phase0_analyze.md` 및 `.html` 리포트 (KST) 아카이브 생성 및 `history/INDEX.md` 갱신 (시크릿 제외)
 - [ ] `python3 scripts/render_docs_html.py` 실행으로 `state/*.html` 및 `state/index.html` 동기화 완료

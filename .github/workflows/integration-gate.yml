@@ -1,0 +1,83 @@
+name: Integration Gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  integration-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup JDK 11 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "11"
+          cache: maven
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Static Quality Gates (CALLABLE / Oracle 9i / Read-CUD / jdbcType)
+        run: |
+          python3 - <<'PY'
+          import glob, re, sys, xml.etree.ElementTree as ET
+
+          java_mappers = sorted(glob.glob("src/main/java/dev/wonsama/mapper/**/*.java", recursive=True))
+          xml_mappers = sorted(glob.glob("src/main/resources/mapper/**/*.xml", recursive=True))
+
+          single_j = [f for f in java_mappers if not f.endswith(("ReadMapper.java", "CudMapper.java"))]
+          single_x = [f for f in xml_mappers if not f.endswith(("ReadMapper.xml", "CudMapper.xml"))]
+          errors = []
+          if single_j or single_x:
+              errors.append(f"Single ~Mapper forbidden: java={single_j}, xml={single_x}")
+
+          o9i_re = re.compile(r'\b(FETCH\s+FIRST|OFFSET\s+.*\s+ROWS|LISTAGG|REGEXP_(?:LIKE|REPLACE|SUBSTR|INSTR))\b', re.I)
+          hash_re = re.compile(r'#\{([^}]+)\}')
+
+          for xf in xml_mappers:
+              raw = open(xf, encoding="utf-8").read()
+              nc = re.sub(r'<!--.*?-->', '', raw, flags=re.S)
+              if re.search(r'statementType\s*=\s*"CALLABLE"', nc, re.I):
+                  errors.append(f"CALLABLE forbidden in {xf}")
+              if '${' in nc:
+                  errors.append(f"${{}} interpolation forbidden in {xf}")
+              if o9i_re.search(nc):
+                  errors.append(f"Oracle 9i forbidden SQL in {xf}")
+              for m in hash_re.finditer(nc):
+                  if 'jdbcType=' not in m.group(1):
+                      errors.append(f"Missing jdbcType in {xf}: {m.group(0)}")
+              root = ET.fromstring(raw)
+              is_read = xf.endswith("ReadMapper.xml")
+              for child in root:
+                  if child.tag in ("select", "insert", "update", "delete"):
+                      if is_read and child.tag != "select":
+                          errors.append(f"CUD tag <{child.tag}> in ReadMapper XML {xf}")
+                      if not is_read and child.tag == "select":
+                          errors.append(f"<select> tag in CudMapper XML {xf}")
+
+          if errors:
+              print("[FAIL] Integration Gate static checks:")
+              for e in errors:
+                  print("  -", e)
+              sys.exit(1)
+          print(f"[PASS] Static gates clean (java={len(java_mappers)}, xml={len(xml_mappers)})")
+          PY
+
+      - name: Run Offline Unit Tests (-Plocal)
+        run: ./mvnw test -Plocal
+
+      - name: Verify HTML Dashboards Sync (on main push)
+        if: github.event_name == 'push'
+        run: |
+          python3 scripts/render_docs_html.py --check
+          python3 scripts/render_history_html.py --check

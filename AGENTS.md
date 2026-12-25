@@ -21,7 +21,7 @@
 상세 공통 규칙:
 - 네이밍 규칙: `.agent/rules/naming_conventions.md`
 - 예외 라벨 기준: `.agent/rules/exception_labels.md`
-- Wave 실행 워크플로: `.agent/workflows/wave0_analyze.md` ~ `wave3_lv4.md`
+- Phase 실행 워크플로: `.agent/workflows/phase0_analyze.md` ~ `phase3_integrate.md`
 
 ---
 
@@ -72,39 +72,39 @@
 
 ## 5. Subagent 오케스트레이션 지침
 
-Coordinator(메인 Agent)는 각 Wave 진행 시 `.agent/agents/<agent_name>.md`의 시스템 프롬프트를 기반으로 Subagent를 정의/호출하며, **Gate(`06_reviewer_verifier`) 결과가 `PASS`일 때만 다음 Wave로 진행**한다.
-- Wave 0: `01_analyzer_labeler` (단일) → `state/call_tree.md` 완료, 미확인 호출 0건
-- Wave 1: `02_core_mapper_lv1` (테이블별 병렬) + `03_leaf_logic_lv2` (프로시저별 병렬) → **Gate 1**
-- Wave 2: `04_facade_lv3` (도메인/Call Depth 오름차순 병렬) → **Gate 2**
-- Wave 3: `05_orchestrator_lv4` (단일/소수 정예) → **Gate 3** (Oracle-Java Diff 테스트 포함)
+Coordinator(메인 Agent)는 각 Phase 진행 시 `.agent/agents/<agent_name>.md`의 시스템 프롬프트를 기반으로 Subagent를 정의/호출하며, **Gate(`06_reviewer_verifier`) 결과가 `PASS`일 때만 다음 Phase로 진행**한다.
+- Phase 0: `01_analyzer_labeler` (단일) → `state/call_tree.md` 완료, 미확인 호출 0건
+- Phase 1: `02_core_mapper_lv1` (테이블별 병렬) + `03_leaf_logic_lv2` (프로시저별 병렬) → **Gate 1**
+- Phase 2: `04_facade_lv3` (도메인/Call Depth 오름차순 병렬) → **Gate 2**
+- Phase 3: `05_orchestrator_lv4` (단일/소수 정예) → **Gate 3** (Oracle-Java Diff 테스트 포함)
 - **Subagent 미지원 환경 Fallback (예: 일부 Codex 환경):** 병렬 Subagent 호출 도구가 없는 경우, 단일 세션이 각 단계에 해당하는 `.agent/agents/01~06*.md` 역할 프롬프트를 **순차적으로 전환**해 수행하며 §3의 Agent별 쓰기 권한 경계를 동일하게 엄수한다.
 
 ### 5.1 자동 순차 실행(Auto-Chain) · 10초 중단 유예 · 이슈 중단 원칙
-- **적용 범위:** `wave0_analyze`뿐 아니라 **`wave1_lv1_lv2`, `gate1_review`, `wave2_lv3`, `gate2_review`, `wave3_lv4` 등 어느 단계(Gate 포함)에서 시작해도** 정상 종료(`DONE`/`PASS`) 시 `gate3_review`까지 순차 자동 실행한다. *(단, 사용자가 `"이번 단계만 실행"` 등 단일 실행을 명시하면 해당 단계만 수행하고 종료)*
-- **최초 1회 재수행 확인:** 자동 연쇄 시작 단계에서 `WARN_RERUN`(`exit=2`)이 감지되면 **최초 시작 시점에 1회만** 사용자 확인을 받는다. 승인되면 후속 단계(`wave*` / `gate*`)의 동일 단계 기존 이력은 추가 확인 없이 끝까지 연쇄 수행한다. *(단, 명시적 `Run Type: NEW` 덮어쓰기 위험이 있는 경우는 여전히 차단·개별 확인)*
-- **단계 간 10초 중단 유예 (`schedule`):** 각 단계가 `DONE`/`PASS`로 끝나고 `.wave`·`history/`·`state/*.html` 동기화가 완료되면, 즉시 다음 단계로 넘어가지 않고 아래 안내를 출력한 뒤 **`schedule(DurationSeconds=10, TimerCondition="any")`** 로 대기한다 *(기본 10초, 사용자 요청 시 변경 가능)*.
+- **적용 범위:** `phase0_analyze`뿐 아니라 **`phase1_shared`, `gate1_review`, `phase2_slice`, `gate2_review`, `phase3_integrate` 등 어느 단계(Gate 포함)에서 시작해도** 정상 종료(`DONE`/`PASS`) 시 `gate3_review`까지 순차 자동 실행한다. *(단, 사용자가 `"이번 단계만 실행"` 등 단일 실행을 명시하면 해당 단계만 수행하고 종료)*
+- **최초 1회 재수행 확인:** 자동 연쇄 시작 단계에서 `WARN_RERUN`(`exit=2`)이 감지되면 **최초 시작 시점에 1회만** 사용자 확인을 받는다. 승인되면 후속 단계(`phase*` / `gate*`)의 동일 단계 기존 이력은 추가 확인 없이 끝까지 연쇄 수행한다. *(단, 명시적 `Run Type: NEW` 덮어쓰기 위험이 있는 경우는 여전히 차단·개별 확인)*
+- **단계 간 10초 중단 유예 (`schedule`):** 각 단계가 `DONE`/`PASS`로 끝나고 `.phase`·`history/`·`state/*.html` 동기화가 완료되면, 즉시 다음 단계로 넘어가지 않고 아래 안내를 출력한 뒤 **`schedule(DurationSeconds=10, TimerCondition="any")`** 로 대기한다 *(기본 10초, 사용자 요청 시 변경 가능)*.
   - 안내 문구: `작업이 완료되었습니다 ({STAGE}: {RESULT}). 10초 후 다음 단계({NEXT_STAGE})를 자동 수행합니다. 중단하려면 N(또는 아무 메시지)을 입력하십시오.`
   - 10초 내 사용자 입력(`N` 포함 아무 메시지)이 들어오면 타이머가 자동 취소되어 중단한다. 무응답 시 10초 후 자동 재개하여 다음 단계를 실행한다. *(실시간 `10, 9, 8...` 텍스트 카운트다운은 채팅 인터페이스 제약으로 미지원)*
   - **`schedule` 미지원 환경 Fallback (예: Codex 등):** 비동기 타이머 도구가 없는 환경에서는 단계 완료 후 자동 대기 대신 다음 단계 진행 여부(`Y/N`)를 사용자에게 확인받고, 승인 시 다음 단계로 진행한다. *(이미 승인된 연쇄 실행이라도 타이머가 없으면 임의 무중단 질주를 방지하기 위해 확인 권장)*
 - **이슈 발생 시 즉시 중단 (`Hard Stop`) 및 리포트:** 아래 차단 조건 중 하나라도 발생하면 **무한 재수정/재시도를 금지**하고 해당 단계에서 즉시 중단하여 리포트(`history/` `.md`/`.html`, Gate 시 `state/review_report.md` 포함)를 작성한 뒤 사용자 확인을 대기한다.
-  - `validate_wave.py` `exit=1` (`.wave` 미존재 또는 규격 오류)
+  - `validate_phase.py` `exit=1` (`.phase` 미존재 또는 규격 오류)
   - Gate 결과 `FAIL` 또는 `BLOCKED` (`CALLABLE > 0`, Oracle 9i 비호환 SQL, 단일 `~Mapper` 잔존, Read/CUD 태그 혼입, 계층/순환 위반, `state/mapper_requests.md` `OPEN > 0` 등)
   - `./mvnw test-compile`·`./mvnw test` 실패 또는 실DB Diff 불일치
   - Subagent 오류/타임아웃 또는 필수 산출물 누락
   - `render_docs_html.py --check` / `render_history_html.py --check` 실패
 - **비차단(`Warn/Info`) 항목 처리:** `DML-Only` 모드의 `확인 필요` / `[DDL-INFERRED]` 에스컬레이션과 Gate의 비차단 `INFO` 권고는 `state/` 및 `history/`에 누적 기록하고 자동 연쇄를 계속 진행한다.
-- **중단 리포트 필수 항목:** 실패 단계, 중단 사유(에러 요약), 파일:라인 근거, 담당 Agent, 재현 명령, 재개 방법(조치 후 `/wave` 재실행).
+- **중단 리포트 필수 항목:** 실패 단계, 중단 사유(에러 요약), 파일:라인 근거, 담당 Agent, 재현 명령, 재개 방법(조치 후 `/phase` 재실행).
 
 ---
 
 ## 6. 실행 이력 아카이빙 (`history/`)
 
-1. `docs/example/GUIDE.md` 또는 프롬프트를 통해 Wave / Gate / 비교 검증 작업을 수행할 때마다, 작업 종료 시 **`history/YYYYMMDD_HHMMSS_<stage>.md`** *(KST 기준, 동일 초 병렬 충돌 시 `_<agent>` 접미사)* 로그를 작성하고 [history/INDEX.md](./history/INDEX.md)에 한 줄 요약을 추가한다.
+1. `docs/example/GUIDE.md` 또는 프롬프트를 통해 Phase / Gate / 비교 검증 작업을 수행할 때마다, 작업 종료 시 **`history/YYYYMMDD_HHMMSS_<stage>.md`** *(KST 기준, 동일 초 병렬 충돌 시 `_<agent>` 접미사)* 로그를 작성하고 [history/INDEX.md](./history/INDEX.md)에 한 줄 요약을 추가한다.
 2. **HTML 자동 생성 원칙 (수동 작성 금지):** `.md` 작성/갱신 직후 반드시 `python3 scripts/render_history_html.py`를 실행해 동명 `.html` 및 `history/index.html`을 동기화한다. 외부 CDN 의존을 금지하며, `state/`는 `state/assets/common.{css,js}`(+ 필요 시 `mermaid.min.js`), `history/`는 `history/assets/common.{css,js}`(+ 필요 시 `../state/assets/mermaid.min.js`) 상대 경로 참조를 사용한다.
 3. **민감 정보 제외:** `.env` 비밀번호, 토큰, 실제 운영 DB 접속 문자열 등 시크릿은 절대 기록하지 않고 변수명만 남긴다.
 4. **DDL/C++ 미제공(`DML-Only`) 모드:** 확정 불가한 컬럼 길이·`NULLABLE`·PK·외부 호출 여부는 추측하지 말고 `확인 필요` 또는 `@LegacyNote("[DDL-INFERRED] ...")`로 기록한다.
 5. **SSOT 문서 HTML 동기화 (`state/*.html`):** `state/{call_tree,registry,mapper_requests,review_report}.md` 중 하나라도 생성·수정·초기화한 직후 반드시 `python3 scripts/render_docs_html.py`를 실행해 동명 `.html` 및 `state/index.html`을 동기화한다. *(수동 HTML 편집 금지, Gate 검증 시 `--check` 통과 필수)*
-6. **`.wave` 다음 단계 자동 갱신 및 연쇄 실행:** Wave(`DONE`) 또는 Gate(`PASS`)가 정상 종료되면, 다음 진행 단계의 `docs/example/wave.*.example` 규격으로 루트 `.wave` 파일을 자동 갱신(`Input Dir`/`Exclude Dir`는 직전 값 승계)한 뒤 §5.1 규칙에 따라 10초 유예 후 다음 단계를 자동 수행한다. Gate가 `FAIL`/`BLOCKED`이거나 §5.1 `Hard Stop` 이슈가 발생하면 다음 단계로 넘기지 않고 **현재 단계 `.wave` 상태를 유지**한 채 중단 리포트를 작성한다. (`gate3_review` `PASS` 시 갱신·연쇄 종료 및 최종 완료 안내)
+6. **`.phase` 다음 단계 자동 갱신 및 연쇄 실행:** Phase(`DONE`) 또는 Gate(`PASS`)가 정상 종료되면, 다음 진행 단계의 `docs/example/phase.*.example` 규격으로 루트 `.phase` 파일을 자동 갱신(`Input Dir`/`Exclude Dir`는 직전 값 승계)한 뒤 §5.1 규칙에 따라 10초 유예 후 다음 단계를 자동 수행한다. Gate가 `FAIL`/`BLOCKED`이거나 §5.1 `Hard Stop` 이슈가 발생하면 다음 단계로 넘기지 않고 **현재 단계 `.phase` 상태를 유지**한 채 중단 리포트를 작성한다. (`gate3_review` `PASS` 시 갱신·연쇄 종료 및 최종 완료 안내)
 
 ---
 
@@ -185,13 +185,13 @@ Coordinator(메인 Agent)는 각 Wave 진행 시 `.agent/agents/<agent_name>.md`
 | `RAISE_APPLICATION_ERROR(-20xxx)` | `OraApplicationException` | 사용자 정의 오류 (`errorCode` 보관) |
 | `OTHERS` / 기타 미분류 | `OraOthersException` | 원본 `SQLCODE`/`SQLERRM` 및 `cause` 보존 |
 
-#### 7.3.4 `3Lv` 도메인 의존성 계층 전략 (`잠정 — Wave 0 실측 후 확정`)
+#### 7.3.4 `3Lv` 도메인 의존성 계층 전략 (`잠정 — Phase 0 실측 후 확정`)
 - 사전 업무 도메인 이해도가 없는 상태이므로, **초기에는 임의의 업무 도메인 트리를 고정하지 않고 아래 절차로 확정**한다:
   1. **초기 패키지 기준:** `3Lv` 클래스는 우선 AS-IS Oracle 패키지명 기준(예: `PKG_ORDER` → `order`)으로 분류한다.
   2. **과도기 호출 규칙:** `3Lv → 3Lv` 호출은 `state/call_tree.md`의 **`Call Depth` 수치 기준(`상위 Depth → 하위 Depth`) 단방향만 허용**하며 동일 Depth·순환 참조를 금지한다.
-  3. **Wave 0 자동 도출:** `01_analyzer_labeler`가 호출 그래프(Fan-in/Fan-out)를 위상 정렬하여 아래 잠정 3계층 초안을 `state/call_tree.md`에 제안한다:
+  3. **Phase 0 자동 도출:** `01_analyzer_labeler`가 호출 그래프(Fan-in/Fan-out)를 위상 정렬하여 아래 잠정 3계층 초안을 `state/call_tree.md`에 제안한다:
      - `Common` (공통/코드/채번 등 Fan-in 최상위) ← `Core` (기준정보/핵심 업무) ← `Process/Settlement` (집계/정산/후처리 등 Fan-out 상위)
-  4. **확정 시점:** Wave 0 완료 후 전환 결과물을 바탕으로 실제 업무 도메인을 검증하여 이 절에 최종 계층표를 반영한다.
+  4. **확정 시점:** Phase 0 완료 후 전환 결과물을 바탕으로 실제 업무 도메인을 검증하여 이 절에 최종 계층표를 반영한다.
 
 #### 7.3.5 Oracle `NULL` 바인딩 `jdbcType` 규칙 (`확정`)
 - 모든 MyBatis XML 파라미터에는 **`jdbcType`을 개별 명시**한다 (예: `#{memo, jdbcType=VARCHAR}`).
@@ -208,9 +208,9 @@ Coordinator(메인 Agent)는 각 Wave 진행 시 `.agent/agents/<agent_name>.md`
 | `BLOB`, `RAW` | `BLOB` *(또는 `VARBINARY`)* | `ojdbc6` 바이트 배열 처리 검증 필요 |
 
 #### 7.3.6 잔여 확인 항목 (`TBD`)
-- [ ] **AS-IS 소스 경로 입력:** Oracle PL/SQL 패키지(`.pks`/`.pkb`) 및 C++ 호출처 경로 지정 후 Wave 0 착수
+- [ ] **AS-IS 소스 경로 입력:** Oracle PL/SQL 패키지(`.pks`/`.pkb`) 및 C++ 호출처 경로 지정 후 Phase 0 착수
 - [x] **로컬 Docker Oracle 이미지 및 compose 확정:** Apple Silicon(ARM64) 호스트 기준 `gvenzl/oracle-free:slim-faststart` + `docker-compose.yml` 구성 완료 (`FREEPDB1`, `1521`)
-- [ ] **`3Lv` 최종 업무 도메인 계층표 확정:** Wave 0 Call Tree 분석 및 전환 결과물 확인 후 7.3.4절 갱신
+- [ ] **`3Lv` 최종 업무 도메인 계층표 확정:** Phase 0 Call Tree 분석 및 전환 결과물 확인 후 7.3.4절 갱신
 - [ ] **원격지 Oracle 9i 실접속 검증:** 원격 접속 가능 시점에 `ojdbc6 11.2.0.4` PoC 및 Gate 3 실DB Diff 테스트 수행
 
 ### 7.4 빌드 및 테스트 명령
@@ -242,3 +242,26 @@ grep -rniE 'FETCH\s+FIRST|OFFSET\s+.*\s+ROWS|LISTAGG|REGEXP_(LIKE|REPLACE|SUBSTR
   - `src/main/resources/mapper/` *(`~ReadMapper.xml` / `~CudMapper.xml` 2종 물리 분리)*
   - `src/test/java/dev/wonsama/`
 - AS-IS Oracle PL/SQL 소스 및 C++ 호출처 경로: `TBD`
+
+---
+
+## 8. `Wave ↔ Phase` 용어 매핑 및 멀티 작업자 병렬 운영 원칙
+
+### 8.1 구 `Wave` ↔ 신 `Phase` 매핑 (설계서·과거 이력 호환)
+`docs/plan/`(수정 금지 설계서) 및 과거 `history/*.md`에 남아 있는 `Wave` 표기는 아래 `Phase`와 동일합니다.
+
+| 신 `Phase` (표준) | `stage` 키 | 구 `Wave` (호환) | 역할 (병렬 모델) |
+| :--- | :--- | :--- | :--- |
+| **Phase 0** | `phase0_analyze` | `wave0_analyze` | 전체 AS-IS 분석, `Call Depth`, `Owner`·`Shared` 확정 (중앙 1회) |
+| **Phase 1** | `phase1_shared` | `wave1_lv1_lv2` | 공유 기반(`Fan-in ≥ 2` 테이블 `1Lv`/DTO + 공용 `2Lv` 유틸 + 계약 스텁) 선병합 |
+| **Phase 2** | `phase2_slice` | `wave2_lv3` | 담당자별 도메인 수직 슬라이스 병렬 (`전용 1Lv → 2Lv → 3Lv → 4Lv` End-to-End) |
+| **Phase 3** | `phase3_integrate` | `wave3_lv4` | 전체 통합 검증 및 실DB `Oracle-Java Diff` Gate |
+
+### 8.2 N명 동시 작업 및 Git 브랜치/CI 원칙
+- **Phase 2 작업 분배:** `python3 scripts/plan_phase2_slices.py --owners <id1,id2,...>`로 `state/phase2_plan.md`와 담당자별 `state/slices/<domain>.phase`를 생성한다. 각 작업자는 `cp state/slices/<domain>.phase .phase && /phase`로 자기 슬라이스만 수행한다.
+- **단일 소유권 및 요청 위임:** `Shared` 및 타 도메인 객체는 **Read-Only**로 재사용만 허용한다. 누락 쿼리는 단일 `state/mapper_requests.md` 대신 **`state/requests/REQ-<domain>-<seq>.md`** 개별 파일로 위임한다.
+- **파생 파일 충돌 방지:** 작업 브랜치(`phase<N>/<owner>[/<domain>]`)에서는 `state/*.html`, `history/*.html`, `history/INDEX.md`를 커밋하지 않는다. 개별 로그(`history/YYYYMMDD_HHMMSS_<stage>_<owner>.md`)만 추가하고, `INDEX.md`/HTML은 `main` 통합 시 재생성한다.
+- **브랜치 자동화 (`scripts/phase_git.py`):**
+  - 시작: `python3 scripts/phase_git.py start --phase <0|1|2|3|gate*> --owner <owner> [--domain <domain>]` (clean tree 확인 → `fetch origin main` → 브랜치 분기)
+  - 종료: `python3 scripts/phase_git.py finish --owner <owner> --allow <경로접두사> --message "<msg>" [--push] [--pr]` (파생 파일 및 범위 외 수정 차단 후 커밋/Push/PR 생성)
+  - **`main` 직접 푸시 및 무인 직머지 금지:** 병합은 GitHub Actions 통합 Gate(`.github/workflows/integration-gate.yml`) 통과 + 충돌 0건 조건 하에서만 수행한다.

@@ -194,7 +194,7 @@ def render_table(
     chips=None,
     sticky_first=False,
     empty_title="등록된 항목이 없습니다",
-    empty_desc="후속 Wave 실행 시 이곳에 자동으로 표시됩니다.",
+    empty_desc="후속 Phase 실행 시 이곳에 자동으로 표시됩니다.",
     extra_md_map=None,
 ):
     if not rows:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read-only environment preflight checker for the cpp_to_java 6-Agent workspace.
 
-Checks runtime tools, workspace SSOT files, .wave spec (reusing validate_wave.py),
+Checks runtime tools, workspace SSOT files, .phase spec (reusing validate_phase.py),
 HTML dashboard sync (reusing render_*_html.py --check), Docker/Oracle DB health
 or Oracle 9i driver readiness, .env key presence (NEVER prints secret values!),
 input source status, and AI/Codex helper availability.
@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-VALIDATE_WAVE = ROOT / ".agent/skills/wave/scripts/validate_wave.py"
+VALIDATE_PHASE = ROOT / ".agent/skills/phase/scripts/validate_phase.py"
 RENDER_DOCS = ROOT / "scripts/render_docs_html.py"
 RENDER_HISTORY = ROOT / "scripts/render_history_html.py"
 
@@ -36,7 +36,7 @@ CORE_FILES = [
     "history/INDEX.md",
     "scripts/render_docs_html.py",
     "scripts/render_history_html.py",
-    ".agent/skills/wave/scripts/validate_wave.py",
+    ".agent/skills/phase/scripts/validate_phase.py",
 ]
 
 LOCAL_ENV_KEYS = ["ORACLE_PORT", "ORACLE_SYS_PASSWORD", "ORACLE_APP_USER", "ORACLE_APP_PASSWORD"]
@@ -156,7 +156,7 @@ def main():
     parser = argparse.ArgumentParser(description="Read-only preflight check for cpp_to_java.")
     parser.add_argument("--mode", choices=["base", "full"], default="base", help="base (default) or full (DB strict)")
     parser.add_argument("--profile", choices=["local", "oracle9i"], default=None, help="Override profile (default: local)")
-    parser.add_argument("--wave", default=".wave", help="Path to .wave file (default: .wave)")
+    parser.add_argument("--phase", "--wave", dest="phase", default=".phase", help="Path to .phase file (default: .phase)")
     parser.add_argument("--smoke", action="store_true", help="Run live OracleSmokeTest (local + Docker required)")
     parser.add_argument("--json", action="store_true", help="Output structured JSON")
     args = parser.parse_args()
@@ -214,38 +214,38 @@ def main():
             "저장소 누락 파일 복구",
         )
 
-    # Reuse validate_wave.py --json
-    wave_json = None
-    wave_path = Path(args.wave)
-    if not wave_path.is_absolute():
-        wave_path = ROOT / wave_path
-    if VALIDATE_WAVE.is_file():
-        rc, out, err = run_cmd([sys.executable, str(VALIDATE_WAVE), "--wave", str(wave_path), "--json"], timeout=10)
+    # Reuse validate_phase.py --json
+    phase_json = None
+    phase_path = Path(args.phase)
+    if not phase_path.is_absolute():
+        phase_path = ROOT / phase_path
+    if VALIDATE_PHASE.is_file():
+        rc, out, err = run_cmd([sys.executable, str(VALIDATE_PHASE), "--phase", str(phase_path), "--json"], timeout=10)
         try:
-            wave_json = json.loads(out) if out else None
+            phase_json = json.loads(out) if out else None
         except json.JSONDecodeError:
-            wave_json = None
+            phase_json = None
         if rc == 0:
-            st = wave_json.get("stage_key") if wave_json else "unknown"
-            add(checks, "B. 저장소·상태", ".wave 규격", "PASS", f"stage={st} (신규 실행 가능)")
+            st = phase_json.get("stage_key") if phase_json else "unknown"
+            add(checks, "B. 저장소·상태", ".phase 규격", "PASS", f"stage={st} (신규 실행 가능)")
         elif rc == 2:
-            st = wave_json.get("stage_key") if wave_json else "unknown"
-            inf = (wave_json or {}).get("inferred", {})
+            st = phase_json.get("stage_key") if phase_json else "unknown"
+            inf = (phase_json or {}).get("inferred", {})
             add(
                 checks,
                 "B. 저장소·상태",
-                ".wave 규격",
+                ".phase 규격",
                 "WARN",
                 f"stage={st}, 이전 이력 존재 (Run Type={inf.get('run_type', 'RERUN')})",
-                "/wave 실행 시 최초 1회 재수행 확인 필요",
+                "/phase 실행 시 최초 1회 재수행 확인 필요",
             )
         else:
-            st_lbl = (wave_json or {}).get("status", "FAIL")
-            errs = "; ".join((wave_json or {}).get("errors", [])) or err or "규격 오류"
-            hint = "cp .wave.example .wave" if st_lbl == "MISSING" else "docs/example/GUIDE.md 참조하여 .wave 수정"
-            add(checks, "B. 저장소·상태", ".wave 규격", "FAIL", f"{st_lbl}: {errs}", hint)
+            st_lbl = (phase_json or {}).get("status", "FAIL")
+            errs = "; ".join((phase_json or {}).get("errors", [])) or err or "규격 오류"
+            hint = "cp .phase.example .phase" if st_lbl == "MISSING" else "docs/example/GUIDE.md 참조하여 .phase 수정"
+            add(checks, "B. 저장소·상태", ".phase 규격", "FAIL", f"{st_lbl}: {errs}", hint)
     else:
-        add(checks, "B. 저장소·상태", ".wave 규격", "FAIL", "validate_wave.py 없음")
+        add(checks, "B. 저장소·상태", ".phase 규격", "FAIL", "validate_phase.py 없음")
 
     # HTML sync checks
     for label, script_path, fix_cmd in [
@@ -413,10 +413,10 @@ def main():
             )
 
     # ── D. 입력 소스 점검 ─────────────────────────────────────────
-    if wave_json and wave_json.get("fields"):
-        in_dir_raw = wave_json["fields"].get("Input Dir", "")
-        excl_raw = wave_json["fields"].get("Exclude Dir", "")
-        inferred_mode = (wave_json.get("inferred") or {}).get("mode", "UNKNOWN")
+    if phase_json and phase_json.get("fields"):
+        in_dir_raw = phase_json["fields"].get("Input Dir", "")
+        excl_raw = phase_json["fields"].get("Exclude Dir", "")
+        inferred_mode = (phase_json.get("inferred") or {}).get("mode", "UNKNOWN")
         if in_dir_raw:
             in_dir = Path(re.split(r"\s+\(", in_dir_raw, maxsplit=1)[0].strip().strip("`"))
             if not in_dir.is_absolute():
@@ -435,19 +435,19 @@ def main():
                 if count > 0:
                     add(checks, "D. 입력 소스", "Input Dir", "PASS", f"{in_dir_raw} — 대상 파일 {count}건 (모드: {inferred_mode})")
                 else:
-                    add(checks, "D. 입력 소스", "Input Dir", "FAIL", f"{in_dir_raw} 내 대상 소스 0건", ".wave의 Input Dir / Exclude Dir 확인")
+                    add(checks, "D. 입력 소스", "Input Dir", "FAIL", f"{in_dir_raw} 내 대상 소스 0건", ".phase의 Input Dir / Exclude Dir 확인")
                 add(checks, "D. 입력 소스", "Exclude Dir", "INFO", excl_raw or "none")
             else:
-                add(checks, "D. 입력 소스", "Input Dir", "FAIL", f"디렉터리 없음: {in_dir_raw}", ".wave의 Input Dir 경로 수정")
+                add(checks, "D. 입력 소스", "Input Dir", "FAIL", f"디렉터리 없음: {in_dir_raw}", ".phase의 Input Dir 경로 수정")
         else:
             add(checks, "D. 입력 소스", "Input Dir", "INFO", f"상위 단계(직전 경로 승계) — 모드: {inferred_mode}")
 
     # ── E. AI / 보조 환경 ─────────────────────────────────────────
-    wave_link = ROOT / ".agents/skills/wave"
-    if wave_link.is_dir() and (wave_link / "SKILL.md").is_file():
-        add(checks, "E. AI·보조 환경", ".agents/skills/wave", "PASS", "Codex/Antigravity 공용 링크 정상")
+    phase_link = ROOT / ".agents/skills/phase"
+    if phase_link.is_dir() and (phase_link / "SKILL.md").is_file():
+        add(checks, "E. AI·보조 환경", ".agents/skills/phase", "PASS", "Codex/Antigravity 공용 링크 정상")
     else:
-        add(checks, "E. AI·보조 환경", ".agents/skills/wave", "WARN", "링크 누락 또는 깨짐", "ln -sfn ../../.agent/skills/wave .agents/skills/wave")
+        add(checks, "E. AI·보조 환경", ".agents/skills/phase", "WARN", "링크 누락 또는 깨짐", "ln -sfn ../../.agent/skills/phase .agents/skills/phase")
 
     env_link = ROOT / ".agents/skills/env-check"
     if env_link.is_dir() and (env_link / "SKILL.md").is_file():

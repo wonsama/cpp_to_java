@@ -25,7 +25,7 @@
    - 트랜잭션/파라미터: `COMMIT/ROLLBACK` 포함, `PRAGMA AUTONOMOUS_TRANSACTION`, `IN/OUT/IN OUT` 파라미터 수, `REF CURSOR` 여부
    - 전환 관리: 예외 라벨(`[EX-*]`), 대체안 메모, 전환 상태(`분석`/`개발`/`검증`)
 4. `CALLABLE` 제거가 어렵거나 주의가 필요한 구간에는 `.agent/rules/exception_labels.md`의 예외 라벨(`[EX-PERF]`, `[EX-DBFUNC]`, `[EX-TX]`, `[EX-DYN]`, `[EX-DEAD]`)과 권장 대체안을 기록한다.
-5. `state/registry.md`에 분석 완료된 Main Table 목록 및 초기 인덱스를 생성해 Wave 1(`02_core_mapper_lv1`)이 바로 착수할 수 있도록 한다.
+5. `state/registry.md`에 분석 완료된 Main Table 목록 및 초기 인덱스를 생성해 Phase 1(`02_core_mapper_lv1`)이 바로 착수할 수 있도록 한다.
 
 ## Strict Prohibitions
 - Java, MyBatis XML, DTO 소스 코드를 직접 작성하거나 수정하지 않는다.

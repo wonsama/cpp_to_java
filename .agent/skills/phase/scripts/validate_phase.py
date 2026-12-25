@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
-"""Deterministic validator & context auto-detector for root `.wave` files.
+"""Deterministic validator & context auto-detector for root `.phase` files.
 
 Required user-facing variables are intentionally minimized to:
   - Input Dir   (대상 경로)
   - Exclude Dir (제외 경로, use 'none' when unused)
+
+Optional multi-developer Phase 2 slice fields:
+  - Owner       (담당자 ID, e.g. alice)
+  - Domain      (할당 도메인, e.g. order)
+  - Allow Write (쓰기 허용 도메인/테이블/패키지)
+  - Read-Only   (읽기 전용 참조 도메인/공유 계층)
 
 `Mode`, `Profile`, `Target Scope`, `Run Type`, and `Prev History` are optional
 (backward-compatible) and automatically inferred from Input Dir, environment,
@@ -24,52 +30,59 @@ import sys
 from pathlib import Path
 
 GUIDE_HINT = (
-    ".wave 파일이 docs/example/GUIDE.md의 Wave 프롬프트 규격과 일치하지 않습니다. "
-    "docs/example/GUIDE.md 파일을 참조하여 .wave 파일을 다시 작성해 주세요."
+    ".phase 파일이 docs/example/GUIDE.md의 Phase 프롬프트 규격과 일치하지 않습니다. "
+    "docs/example/GUIDE.md 파일을 참조하여 .phase 파일을 다시 작성해 주세요."
 )
 
-MISSING_WAVE_HINT = (
-    ".wave 파일이 존재하지 않습니다. "
-    "docs/example/GUIDE.md 파일을 참조하여 .wave 파일을 작성한 뒤 작업을 수행해 주세요. "
-    "(참고: cp .wave.example .wave)"
+MISSING_PHASE_HINT = (
+    ".phase 파일이 존재하지 않습니다. "
+    "docs/example/GUIDE.md 파일을 참조하여 .phase 파일을 작성한 뒤 작업을 수행해 주세요. "
+    "(참고: cp .phase.example .phase)"
 )
 
 VALID_RUN_TYPES = {"NEW", "RERUN", "PARTIAL", "FIX"}
 VALID_PROFILES = {"local", "oracle9i"}
 
 STAGE_SPECS = {
-    "[Wave 0 실행]": {
-        "stage_key": "wave0_analyze",
+    "[Phase 0 실행]": {
+        "stage_key": "phase0_analyze",
+        "legacy_keys": ["wave0_analyze"],
         "required_fields": ["Agent", "Input Dir", "Exclude Dir"],
         "expected_agents": ["01_analyzer_labeler"],
     },
-    "[Wave 1 실행]": {
-        "stage_key": "wave1_lv1_lv2",
+    "[Phase 1 실행]": {
+        "stage_key": "phase1_shared",
+        "legacy_keys": ["wave1_lv1_lv2"],
         "required_fields": ["Agents", "Input Dir", "Exclude Dir"],
         "expected_agents": ["02_core_mapper_lv1", "03_leaf_logic_lv2"],
     },
     "[Gate 1 검증]": {
         "stage_key": "gate1_review",
+        "legacy_keys": [],
         "required_fields": ["Agent"],
         "expected_agents": ["06_reviewer_verifier"],
     },
-    "[Wave 2 실행]": {
-        "stage_key": "wave2_lv3",
+    "[Phase 2 실행]": {
+        "stage_key": "phase2_slice",
+        "legacy_keys": ["wave2_lv3"],
         "required_fields": ["Agents"],
         "expected_agents": ["04_facade_lv3"],
     },
     "[Gate 2 검증]": {
         "stage_key": "gate2_review",
+        "legacy_keys": [],
         "required_fields": ["Agent"],
         "expected_agents": ["06_reviewer_verifier"],
     },
-    "[Wave 3 실행]": {
-        "stage_key": "wave3_lv4",
+    "[Phase 3 실행]": {
+        "stage_key": "phase3_integrate",
+        "legacy_keys": ["wave3_lv4"],
         "required_fields": ["Agents"],
         "expected_agents": ["05_orchestrator_lv4"],
     },
     "[Gate 3 최종 검증]": {
         "stage_key": "gate3_review",
+        "legacy_keys": [],
         "required_fields": ["Agent"],
         "expected_agents": ["06_reviewer_verifier"],
     },
@@ -102,9 +115,7 @@ def parse_meta_fields(lines):
 
 
 def normalize_dir_value(raw: str) -> str:
-    # Strip trailing parenthetical notes e.g. "docs/sample/ (기준선: ...)"
-    cleaned = re.split(r"\s+\(", raw, maxsplit=1)[0].strip().strip("`")
-    return cleaned
+    return re.split(r"\s+\(", raw, maxsplit=1)[0].strip().strip("`")
 
 
 def is_excluded(file_path: Path, exclude_val: str) -> bool:
@@ -177,9 +188,10 @@ def compute_snapshot_diff(call_tree_path: Path, source_files):
     }
 
 
-def find_previous_runs(index_path: Path, stage_key: str, header: str):
+def find_previous_runs(index_path: Path, stage_key: str, legacy_keys, header: str):
     if not index_path.is_file():
         return []
+    keys = [stage_key] + list(legacy_keys or [])
     matches = []
     stage_label = header.strip("[]")
     for raw in index_path.read_text(encoding="utf-8").splitlines():
@@ -194,9 +206,9 @@ def find_previous_runs(index_path: Path, stage_key: str, header: str):
         stage_col = cols[1].strip("` ")
         log_col = cols[7].strip("` ")
         if (
-            stage_col == stage_key
+            stage_col in keys
             or stage_col == stage_label
-            or (stage_key and f"_{stage_key}" in log_col)
+            or any(f"_{k}" in log_col for k in keys)
         ):
             matches.append(
                 {
@@ -211,28 +223,29 @@ def find_previous_runs(index_path: Path, stage_key: str, header: str):
     return matches
 
 
-def validate(wave_path: Path, index_path: Path, call_tree_path: Path):
+def validate(phase_path: Path, index_path: Path, call_tree_path: Path):
     errors = []
     result = {
         "status": "FAIL",
-        "wave_file": str(wave_path),
+        "phase_file": str(phase_path),
         "header": None,
         "stage_key": None,
         "fields": {},
+        "slice": None,
         "inferred": {},
         "snapshot_diff": None,
         "errors": errors,
         "previous_runs": [],
     }
 
-    if not wave_path.is_file():
+    if not phase_path.is_file():
         result["status"] = "MISSING"
-        errors.append(f"파일이 존재하지 않습니다: {wave_path}")
+        errors.append(f"파일이 존재하지 않습니다: {phase_path}")
         return result, 1
 
-    content = wave_path.read_text(encoding="utf-8")
+    content = phase_path.read_text(encoding="utf-8")
     if not content.strip():
-        errors.append(".wave 파일이 비어 있습니다.")
+        errors.append(".phase 파일이 비어 있습니다.")
         return result, 1
 
     non_empty = [ln.strip() for ln in content.splitlines() if ln.strip()]
@@ -263,7 +276,6 @@ def validate(wave_path: Path, index_path: Path, call_tree_path: Path):
                     f"'{agent_key}' 필드에 필수 Agent('{expected}')가 포함되지 않았습니다: '{agent_val}'"
                 )
 
-    # Optional backward-compatible field validation (validated only if explicitly supplied)
     explicit_run_type = ""
     if fields.get("Run Type"):
         explicit_run_type = fields["Run Type"].split()[0].strip("`")
@@ -280,6 +292,15 @@ def validate(wave_path: Path, index_path: Path, call_tree_path: Path):
                 f"유효하지 않은 'Profile' 값입니다: '{explicit_profile}' (허용: {', '.join(sorted(VALID_PROFILES))})"
             )
 
+    # Optional multi-developer Phase 2 slice metadata
+    if any(fields.get(k) for k in ("Owner", "Domain", "Allow Write", "Read-Only")):
+        result["slice"] = {
+            "owner": fields.get("Owner", ""),
+            "domain": fields.get("Domain", ""),
+            "allow_write": fields.get("Allow Write", ""),
+            "read_only": fields.get("Read-Only", ""),
+        }
+
     placeholders = sorted(set(re.findall(r"\{[A-Z0-9_]+\}", content)))
     if placeholders:
         errors.append(f"치환되지 않은 플레이스홀더가 남아 있습니다: {', '.join(placeholders)}")
@@ -293,14 +314,13 @@ def validate(wave_path: Path, index_path: Path, call_tree_path: Path):
         result["status"] = "FAIL"
         return result, 1
 
-    # Auto-infer context fields
     input_dir = fields.get("Input Dir", "")
     exclude_dir = fields.get("Exclude Dir", "")
     source_files = scan_source_files(input_dir, exclude_dir) if input_dir else None
-    diff = compute_snapshot_diff(call_tree_path, source_files) if spec["stage_key"] == "wave0_analyze" else None
+    diff = compute_snapshot_diff(call_tree_path, source_files) if spec["stage_key"] == "phase0_analyze" else None
     result["snapshot_diff"] = diff
 
-    previous_runs = find_previous_runs(index_path, spec["stage_key"], header)
+    previous_runs = find_previous_runs(index_path, spec["stage_key"], spec.get("legacy_keys", []), header)
     result["previous_runs"] = previous_runs
 
     inferred_mode = fields.get("Mode") or (infer_mode(source_files) if input_dir else "INHERIT")
@@ -324,7 +344,7 @@ def validate(wave_path: Path, index_path: Path, call_tree_path: Path):
         "profile": inferred_profile,
         "run_type": inferred_run_type,
         "prev_history": inferred_prev,
-        "target_scope": fields.get("Target Scope", "ALL (auto)"),
+        "target_scope": fields.get("Domain") or fields.get("Target Scope", "ALL (auto)"),
     }
 
     if previous_runs:
@@ -336,14 +356,14 @@ def validate(wave_path: Path, index_path: Path, call_tree_path: Path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Validate root .wave file and infer execution context.")
-    parser.add_argument("--wave", default=".wave", help="Path to .wave file (default: .wave)")
+    parser = argparse.ArgumentParser(description="Validate root .phase file and infer execution context.")
+    parser.add_argument("--phase", "--wave", dest="phase", default=".phase", help="Path to .phase file (default: .phase)")
     parser.add_argument("--index", default="history/INDEX.md", help="Path to history/INDEX.md")
     parser.add_argument("--call-tree", default="state/call_tree.md", help="Path to state/call_tree.md")
     parser.add_argument("--json", action="store_true", help="Output result as JSON")
     args = parser.parse_args()
 
-    result, code = validate(Path(args.wave), Path(args.index), Path(args.call_tree))
+    result, code = validate(Path(args.phase), Path(args.index), Path(args.call_tree))
 
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
@@ -351,13 +371,13 @@ def main():
 
     if code == 1:
         if result["status"] == "MISSING":
-            print("[FAIL] .wave 파일 미존재")
+            print("[FAIL] .phase 파일 미존재")
             for err in result["errors"]:
                 print(f"  - {err}")
             print()
-            print(MISSING_WAVE_HINT)
+            print(MISSING_PHASE_HINT)
         else:
-            print("[FAIL] .wave 규격 검증 실패")
+            print("[FAIL] .phase 규격 검증 실패")
             for err in result["errors"]:
                 print(f"  - {err}")
             print()
@@ -374,6 +394,9 @@ def main():
             f"  * 자동 추론 컨텍스트: Run Type={inf['run_type']}, Mode={inf['mode']}, "
             f"Profile={inf['profile']}, Prev={inf['prev_history']}"
         )
+        if result.get("slice"):
+            sl = result["slice"]
+            print(f"  * 슬라이스 범위: Owner={sl['owner'] or '-'}, Domain={sl['domain'] or '-'}, Allow Write={sl['allow_write'] or '-'}")
         if result.get("snapshot_diff"):
             d = result["snapshot_diff"]
             print(
@@ -383,14 +406,18 @@ def main():
         if inf["run_type"] == "NEW":
             print("  * [경고] 명시된 Run Type이 'NEW'입니다. 기존 산출물 덮어쓰기 위험이 있으므로 주의하세요.")
         else:
-            print(f"  * [재수행 모드: {inf['run_type']}] 기존 ID·상태·registry.md(§2/§3)를 보존 병합하고, 호출 그래프·요약 집계는 전체 재계산하세요.")
+            print(f"  * [재수행 모드: {inf['run_type']}] 기존 ID·상태·state/registry.md(§2/§3)를 보존 병합하고, 호출 그래프·요약 집계는 전체 재계산하세요.")
         print("  * 계속 재수행할지 사용자 확인 후 진행하세요.")
     else:
         inf = result["inferred"]
-        print(
-            f"[PASS] .wave 규격 검증 통과 — stage={result['stage_key']}, "
+        msg = (
+            f"[PASS] .phase 규격 검증 통과 — stage={result['stage_key']}, "
             f"Run Type={inf['run_type']}, Mode={inf['mode']}, Profile={inf['profile']}"
         )
+        if result.get("slice"):
+            sl = result["slice"]
+            msg += f", Owner={sl['owner'] or '-'}, Domain={sl['domain'] or '-'}"
+        print(msg)
 
     sys.exit(code)
 

@@ -181,7 +181,7 @@ def render_index_page():
 
     hero = core.hero_html(
         "Execution History Hub — <code>history/INDEX.md</code>",
-        "Wave / Gate / 비교 검증 실행 이력 타임라인 및 오프라인 HTML 리포트 허브",
+        "Phase / Gate / 비교 검증 실행 이력 타임라인 및 오프라인 HTML 리포트 허브",
         badges=[
             (f"총 실행: {len(rows)}회", "ok" if rows else "warn"),
             ("Dark/Light 테마 지원", ""),
@@ -195,7 +195,7 @@ def render_index_page():
 
     kpis = core.kpi_grid_html(
         [
-            {"label": "누적 실행 횟수", "value": len(rows), "sub": "Wave / Gate 전체", "tone": "primary"},
+            {"label": "누적 실행 횟수", "value": len(rows), "sub": "Phase / Gate 전체", "tone": "primary"},
             {"label": "DONE / PASS", "value": cnt_done, "sub": "정상 완료 건수", "tone": "ok"},
             {"label": "FAIL", "value": cnt_fail, "sub": "반려/재검증 필요", "tone": "danger" if cnt_fail else ""},
             {"label": "재수행 (RERUN/PARTIAL/FIX)", "value": cnt_rerun, "sub": "혼합·보완 실행", "tone": "warn"},
@@ -208,7 +208,7 @@ def render_index_page():
         sticky_first=True,
         chips=[("전체", "ALL"), ("DONE/PASS", "DONE|PASS"), ("FAIL", "FAIL"), ("NEW", "NEW"), ("RERUN/PARTIAL", "RERUN|PARTIAL|FIX")],
         empty_title="아직 기록된 실행 이력이 없습니다",
-        empty_desc="docs/example/GUIDE.md 또는 /wave 스킬 실행 시 자동으로 이곳에 누적됩니다.",
+        empty_desc="docs/example/GUIDE.md 또는 /phase 스킬 실행 시 자동으로 이곳에 누적됩니다.",
     )
     body = hero + kpis + f'<section class="card"><h2>누적 실행 이력 <small>{len(rows)}건</small></h2>{tbl_html}</section>'
     page_html = core.wrap_page(

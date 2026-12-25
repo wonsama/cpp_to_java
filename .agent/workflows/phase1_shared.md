@@ -1,7 +1,7 @@
-# Workflow: Wave 1 — 1차 변환 (`1Lv`, `2Lv`) + Gate 1
+# Workflow: Phase 1 — 1차 변환 (`1Lv`, `2Lv`) + Gate 1
 
 - **투입 Agent:** `02_core_mapper_lv1` (테이블별 병렬), `03_leaf_logic_lv2` (프로시저별 병렬), `06_reviewer_verifier` (Gate 1)
-- **사전 조건:** Wave 0 완료 (`state/call_tree.md`, `state/registry.md` 초기화 완료)
+- **사전 조건:** Phase 0 완료 (`state/call_tree.md`, `state/registry.md` 초기화 완료)
 
 ## 실행 단계
 1. **`02_core_mapper_lv1` (선행/병렬 — 테이블 단위):**
@@ -20,8 +20,8 @@
    - 네이밍 규칙, `@LegacyRef`, `jdbcType`, `state/registry.md` 동기화 확인
    - `state/review_report.md`에 `PASS` / `FAIL` 기록 (`FAIL` 시 해당 Agent로 반려 후 재검증)
 
-## 완료 조건 (Wave 2 진입 게이트)
-- [ ] `state/mapper_requests.md` 내 Wave 1 `OPEN` 항목 **0건**
+## 완료 조건 (Phase 2 진입 게이트)
+- [ ] `state/mapper_requests.md` 내 Phase 1 `OPEN` 항목 **0건**
 - [ ] `state/review_report.md` Gate 1 결과 **`PASS`**
-- [ ] `history/YYYYMMDD_HHMMSS_wave1_lv1_lv2.md` / `gate1_review.md` 및 동명 `.html` 리포트 (KST) 아카이브 생성 및 `history/INDEX.md` 갱신 (시크릿 제외)
+- [ ] `history/YYYYMMDD_HHMMSS_phase1_shared.md` / `gate1_review.md` 및 동명 `.html` 리포트 (KST) 아카이브 생성 및 `history/INDEX.md` 갱신 (시크릿 제외)
 - [ ] `python3 scripts/render_docs_html.py --check` 통과 (`state/*.html` 최신 동기화)

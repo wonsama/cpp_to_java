@@ -225,7 +225,7 @@ def render_registry(doc, md_rel, digest, mtime):
         [
             {"label": "Main Table 인덱스", "value": len(tbl_rows), "sub": "§1 도메인별 1Lv 매핑", "tone": "primary"},
             {"label": "시퀀스 / DB함수", "value": len(dbf_rows), "sub": "§1.1 [EX-DBFUNC] 체크리스트", "tone": "warn"},
-            {"label": "1Lv 등록 메서드", "value": len(m_rows), "sub": "§2 RG-* (Wave 1 갱신)", "tone": "teal"},
+            {"label": "1Lv 등록 메서드", "value": len(m_rows), "sub": "§2 RG-* (Phase 1 갱신)", "tone": "teal"},
             {"label": "등록 DTO", "value": len(dto_rows), "sub": "§3 *Cond / *Req / *Res", "tone": "purple"},
         ]
     )
@@ -247,14 +247,14 @@ def render_registry(doc, md_rel, digest, mtime):
                 "sticky_first": True,
                 "chips": [("전체", "ALL"), ("R", "|R|"), ("CUD", "CUD")],
                 "empty_title": "아직 등록된 1Lv 메서드가 없습니다",
-                "empty_desc": "Wave 1 (02_core_mapper_lv1) 실행 시 RG-001부터 자동 등록됩니다.",
+                "empty_desc": "Phase 1 (02_core_mapper_lv1) 실행 시 RG-001부터 자동 등록됩니다.",
             }
         elif sec_num == "3":
             table_opts[0] = {
                 "sticky_first": True,
                 "chips": [("전체", "ALL"), ("Cond", "Cond"), ("Req", "Req"), ("Res", "Res")],
                 "empty_title": "아직 등록된 DTO가 없습니다",
-                "empty_desc": "Wave 1 (02_core_mapper_lv1) 실행 시 역할 기반 DTO(*Cond/*Req/*Res)가 등록됩니다.",
+                "empty_desc": "Phase 1 (02_core_mapper_lv1) 실행 시 역할 기반 DTO(*Cond/*Req/*Res)가 등록됩니다.",
             }
         body, _ = core.render_blocks(sec["lines"], table_opts=table_opts)
         rendered_sections.append(
@@ -306,7 +306,7 @@ def render_mapper_requests(doc, md_rel, digest, mtime):
                 "sticky_first": True,
                 "chips": [("전체", "ALL"), ("OPEN", "OPEN"), ("DONE", "DONE"), ("REJECTED", "REJECTED")],
                 "empty_title": "현재 대기 중인 쿼리 요청이 없습니다",
-                "empty_desc": "Wave 1~3에서 03~05 Agent가 누락 쿼리를 발견하면 이곳에 OPEN 상태로 등록됩니다.",
+                "empty_desc": "Phase 1~3에서 03~05 Agent가 누락 쿼리를 발견하면 이곳에 OPEN 상태로 등록됩니다.",
             }
         },
     )

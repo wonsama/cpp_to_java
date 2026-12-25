@@ -110,10 +110,10 @@ grep -rniE 'FETCH\s+FIRST|OFFSET\s+.*\s+ROWS|LISTAGG|REGEXP_(LIKE|REPLACE|SUBSTR
 
 | Wave | 투입 Agent | 산출물 / 역할 | 게이트 |
 | :--- | :--- | :--- | :--- |
-| **Wave 0** | `01_analyzer_labeler` | Call Tree, Depth, `1Lv~4Lv` 분류, `[EX-*]` 라벨링 → `state/call_tree.md`, `state/registry.md` 초기화 | 미확인 호출 0건 |
-| **Wave 1** | `02_core_mapper_lv1` + `03_leaf_logic_lv2` | `Mapper`/XML/DTO/`1Lv` 및 Leaf `2Lv` 병렬 구현 | **Gate 1** (`06_reviewer_verifier`) |
-| **Wave 2** | `04_facade_lv3` | 도메인/Depth 오름차순 `3Lv (~Facade)`, `[EX-TX]` `REQUIRES_NEW` 분리 | **Gate 2** (`06_reviewer_verifier`) |
-| **Wave 3** | `05_orchestrator_lv4` | C++ 진입점 `4Lv (~Orchestrator)`, 최종 `@Transactional` 경계 | **Gate 3** (`06_reviewer_verifier` + Diff 테스트) |
+| **Phase 0** | `01_analyzer_labeler` | Call Tree, Depth, `1Lv~4Lv` 분류, `[EX-*]` 라벨링 → `state/call_tree.md`, `state/registry.md` 초기화 | 미확인 호출 0건 |
+| **Phase 1** | `02_core_mapper_lv1` + `03_leaf_logic_lv2` | `Mapper`/XML/DTO/`1Lv` 및 Leaf `2Lv` 병렬 구현 | **Gate 1** (`06_reviewer_verifier`) |
+| **Phase 2** | `04_facade_lv3` | 도메인/Depth 오름차순 `3Lv (~Facade)`, `[EX-TX]` `REQUIRES_NEW` 분리 | **Gate 2** (`06_reviewer_verifier`) |
+| **Phase 3** | `05_orchestrator_lv4` | C++ 진입점 `4Lv (~Orchestrator)`, 최종 `@Transactional` 경계 | **Gate 3** (`06_reviewer_verifier` + Diff 테스트) |
 
 ---
 
@@ -135,7 +135,7 @@ grep -rniE 'FETCH\s+FIRST|OFFSET\s+.*\s+ROWS|LISTAGG|REGEXP_(LIKE|REPLACE|SUBSTR
 ```text
 cpp_to_java/
 ├── AGENTS.md                          # 전역 규칙·기술 스택·환경 전략·컨벤션 통합 (구 GEMINI.md 포함)
-├── .wave.example                      # Wave 0 기본 .wave 템플릿 (.wave는 커밋 제외)
+├── .phase.example                      # Phase 0 기본 .phase 템플릿 (.wave는 커밋 제외)
 ├── .env.example                       # 로컬/원격지 환경변수 템플릿 (.env는 커밋 제외)
 ├── state/                             # 전환 작업 동적 상태(SSOT) 및 오프라인 뷰어
 │   ├── assets/                        # 공용 CSS/JS 및 오프라인 mermaid.min.js
@@ -155,12 +155,12 @@ cpp_to_java/
 ├── .agent/
 │   ├── agents/                        # 01~06 Agent 시스템 프롬프트
 │   ├── rules/                         # 네이밍 규칙 및 예외 라벨 기준
-│   ├── skills/wave/                   # .wave 규격 검증 및 실행 스킬 (validate_wave.py 포함)
-│   └── workflows/                     # Wave 0~3 실행 워크플로
+│   ├── skills/phase/                   # .phase 규격 검증 및 실행 스킬 (validate_phase.py 포함)
+│   └── workflows/                     # Phase 0~3 실행 워크플로
 ├── docs/
 │   ├── plan/                          # 기존 설계/전략 문서 (A~D2, 수정 금지)
 │   ├── sample/                        # 분석 입력 샘플 (archived/ 포함)
-│   └── example/                       # GUIDE.md 및 단계별 wave.*.example 템플릿
+│   └── example/                       # GUIDE.md 및 단계별 phase.*.example 템플릿
 └── src/
     ├── main/
     │   ├── java/dev/wonsama/
@@ -186,7 +186,7 @@ cpp_to_java/
   - [C. Directory tree.txt](./docs/plan/C.%20Directory%20tree.txt)
   - [D. Java(MyBatis) 6-Agent 전환 작업 절차서.md](./docs/plan/D.%20Java(MyBatis)%206-Agent%20전환%20작업%20절차서.md)
   - [D1. 작업 절차.svg](./docs/plan/D1.%20작업%20절차.svg) / [D2. 계층별 호출 허용 방향.svg](./docs/plan/D2.%20계층별%20호출%20허용%20방향.svg)
-- 실행 가이드 & 이력: [GUIDE.md](./docs/example/GUIDE.md) · [wave 스킬](./.agent/skills/wave/SKILL.md) · [history/INDEX.md](./history/INDEX.md) *(대시보드: [history/index.html](./history/index.html))*
+- 실행 가이드 & 이력: [GUIDE.md](./docs/example/GUIDE.md) · [phase 스킬](./.agent/skills/phase/SKILL.md) · [history/INDEX.md](./history/INDEX.md) *(대시보드: [history/index.html](./history/index.html))*
 - 공유 상태 문서 (SSOT): [call_tree.md](./state/call_tree.md) · [registry.md](./state/registry.md) · [mapper_requests.md](./state/mapper_requests.md) · [review_report.md](./state/review_report.md) *(대시보드: [state/index.html](./state/index.html), 동기화: `python3 scripts/render_docs_html.py && python3 scripts/render_history_html.py`, 오프라인 Mermaid: `state/assets/mermaid.min.js` v11.4.1)*
 
 ---
@@ -200,6 +200,6 @@ cpp_to_java/
 - [x] 로컬 Docker Oracle Free 23ai `docker-compose.yml` 구성
 - [x] Docker Desktop 기동 → `docker compose up -d` 및 DB 접속 스모크 테스트 (`OracleSmokeTest` 3/3 PASS)
 - [ ] AS-IS Oracle PL/SQL(`.pks`/`.pkb`) 및 C++ 호출처 경로 입력
-- [ ] Wave 0 (`01_analyzer_labeler`) 착수 및 `3Lv` 도메인 계층 확정
-- [ ] Wave 1~3 전환 및 Gate 1~3 검증 통과
+- [ ] Phase 0 (`01_analyzer_labeler`) 착수 및 `3Lv` 도메인 계층 확정
+- [ ] Phase 1~3 전환 및 Gate 1~3 검증 통과
 - [ ] 원격지 Oracle 9i 접속 가능 시 `ojdbc6 11.2.0.4` PoC 및 최종 Diff 검증

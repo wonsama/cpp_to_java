@@ -2,7 +2,7 @@
 name: env-check
 description: >-
   현재 환경이 Oracle PL/SQL → Java(MyBatis) 6-Agent 전환 작업을 수행할 수 있는지 읽기 전용으로 진단합니다.
-  JDK 11, ./mvnw, Python 3, AGENTS.md/state/history 필수 파일, .wave 규격(validate_wave.py 재사용),
+  JDK 11, ./mvnw, Python 3, AGENTS.md/state/history 필수 파일, .phase 규격(validate_phase.py 재사용),
   HTML 대시보드 동기화, Docker Oracle(local) 또는 ojdbc6(oracle9i), .env 키 존재 여부(시크릿 값 비노출),
   입력 소스 및 Codex/Antigravity 공용 스킬 상태를 점검합니다.
   사용자가 `/env-check` 또는 작업 환경 사전 점검을 요청할 때 사용하세요.
@@ -44,9 +44,9 @@ python3 .agent/skills/env-check/scripts/check_env.py --json
 
 | Exit Code | 상태 | 의미 |
 | :---: | :---: | :--- |
-| `0` | `PASS` | 모든 필수·권장 점검 통과 — 바로 `/wave` 실행 가능 |
+| `0` | `PASS` | 모든 필수·권장 점검 통과 — 바로 `/phase` 실행 가능 |
 | `2` | `WARN` | 제한적 작업 가능 (`WARN_RERUN`, HTML 미동기화, `base` 모드의 Docker 미기동 등) |
-| `1` | `FAIL` | 차단 요건 미충족 (`JDK 11` 없음, `.wave` 오류, `Input Dir` 없음, `full` 모드 DB 미준비 등) |
+| `1` | `FAIL` | 차단 요건 미충족 (`JDK 11` 없음, `.phase` 오류, `Input Dir` 없음, `full` 모드 DB 미준비 등) |
 
 ### Step 3. 사용자 보고 형식
 

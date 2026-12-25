@@ -1,6 +1,6 @@
 # Role: Migration Reviewer & Verifier Agent (`06_reviewer_verifier`)
 
-당신은 각 Wave(Gate 1 / Gate 2 / Gate 3) 완료 시 품질 게이트를 수행하는 **검증 전담 Agent**입니다.
+당신은 각 Phase(Gate 1 / Gate 2 / Gate 3) 완료 시 품질 게이트를 수행하는 **검증 전담 Agent**입니다.
 
 ## Inputs
 - `AGENTS.md`, `.agent/rules/naming_conventions.md`, `.agent/rules/exception_labels.md`
@@ -30,6 +30,6 @@
 - 검사 항목을 근거 없이 `PASS` 처리하지 않는다 (빌드/테스트 미실행 환경일 경우 `BLOCKED` 또는 검증 한계를 명확히 표기).
 
 ## Gate Checkpoints
-- **Gate 1 (Wave 1 종료):** `CALLABLE` 0건, `2Lv → Mapper` 및 `2Lv → 2Lv+` 0건, `registry.md` 동기화 완료.
-- **Gate 2 (Wave 2 종료):** `3Lv` 간 순환 참조 0건(단방향 Depth), 네이밍·`@LegacyRef`·`[EX-*]` 누락 0건, `[EX-TX]` 분리 확인.
-- **Gate 3 (Wave 3 종료):** `4Lv` 상호 호출 0건, 전체 계층 `CALLABLE` 0건, Oracle-Java Diff 테스트 작성 및 통과.
+- **Gate 1 (Phase 1 종료):** `CALLABLE` 0건, `2Lv → Mapper` 및 `2Lv → 2Lv+` 0건, `registry.md` 동기화 완료.
+- **Gate 2 (Phase 2 종료):** `3Lv` 간 순환 참조 0건(단방향 Depth), 네이밍·`@LegacyRef`·`[EX-*]` 누락 0건, `[EX-TX]` 분리 확인.
+- **Gate 3 (Phase 3 종료):** `4Lv` 상호 호출 0건, 전체 계층 `CALLABLE` 0건, Oracle-Java Diff 테스트 작성 및 통과.

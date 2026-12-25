@@ -1,12 +1,12 @@
 # GUIDE.md — 6-Agent 전환 단계별 실행 및 재수행 가이드
 
-이 문서는 `state/`의 SSOT 문서와 `.agent/` 워크플로를 바탕으로 **각 단계(Wave 0 ~ Gate 3)를 손쉽게 실행·재수행**하기 위한 복붙용 프롬프트 및 운영 매뉴얼입니다.
+이 문서는 `state/`의 SSOT 문서와 `.agent/` 워크플로를 바탕으로 **각 단계(Phase 0 ~ Gate 3)를 손쉽게 실행·재수행**하기 위한 복붙용 프롬프트 및 운영 매뉴얼입니다.
 
 > **자동 아카이브 원칙:** 이 가이드의 프롬프트 또는 일반 프롬프트로 전환/검증 작업을 수행할 때마다 반드시 **`history/YYYYMMDD_HHMMSS_<stage>.md`** *(KST 기준)* 로그와 동일 이름 `.html` 리포트를 생성하고, [history/INDEX.md](../../history/INDEX.md)에 한 줄 요약을 추가합니다. (비밀번호·토큰 등 `.env` 민감 정보는 기록 금지)
 >
-> **`wave` 스킬 연동 (자동 연쇄 실행):** 루트 `.wave` 파일(`.gitignore` 대상)에 `.wave.example`*(Wave 0 동일)* 또는 `docs/example/wave.{0..3,gate1..gate3}.example` 템플릿을 복사해 경로만 조정한 뒤 `/wave`를 호출하면, 규격 검증(`.agent/skills/wave/scripts/validate_wave.py`) → 컨텍스트 자동 추론 → **최초 1회 재수행 확인** → 실행 → `history/` 아카이브(`.md` + `.html`) → `.wave` 다음 단계 자동 갱신 → **10초 중단 유예(`schedule`, 아무 입력/`N` 시 중단)** 후 `gate3_review`까지 자동 연쇄 수행합니다. *(어느 Wave/Gate에서 시작해도 동일 적용, 단일 실행은 `"이번 단계만 실행"` 명시)*
+> **`phase` 스킬 연동 (자동 연쇄 실행):** 루트 `.phase` 파일(`.gitignore` 대상)에 `.phase.example`*(Phase 0 동일)* 또는 `docs/example/phase.{0..3,gate1..gate3}.example` 템플릿을 복사해 경로만 조정한 뒤 `/phase`를 호출하면, 규격 검증(`.agent/skills/phase/scripts/validate_phase.py`) → 컨텍스트 자동 추론 → **최초 1회 재수행 확인** → 실행 → `history/` 아카이브(`.md` + `.html`) → `.phase` 다음 단계 자동 갱신 → **10초 중단 유예(`schedule`, 아무 입력/`N` 시 중단)** 후 `gate3_review`까지 자동 연쇄 수행합니다. *(어느 Phase/Gate에서 시작해도 동일 적용, 단일 실행은 `"이번 단계만 실행"` 명시)*
 >
-> **이슈 중단 원칙:** 규격 오류, Gate `FAIL`/`BLOCKED`, 빌드·테스트·Diff 실패, HTML `--check` 실패 등 차단 이슈 발생 시 **무한 재수정 없이 즉시 중단**하고 리포트(`history/` 및 Gate 시 `state/review_report.md`)를 작성하며 `.wave`는 실패한 현재 단계로 유지합니다. *(조치 후 `/wave`로 재개)*
+> **이슈 중단 원칙:** 규격 오류, Gate `FAIL`/`BLOCKED`, 빌드·테스트·Diff 실패, HTML `--check` 실패 등 차단 이슈 발생 시 **무한 재수정 없이 즉시 중단**하고 리포트(`history/` 및 Gate 시 `state/review_report.md`)를 작성하며 `.phase`는 실패한 현재 단계로 유지합니다. *(조치 후 `/phase`로 재개)*
 
 ---
 
@@ -14,7 +14,7 @@
 
 ```bash
 # 0) 원클릭 환경 사전 진단 (/env-check 스킬, 읽기 전용)
-python3 .agent/skills/env-check/scripts/check_env.py              # 기본 (Wave 0~2 / 오프라인 테스트)
+python3 .agent/skills/env-check/scripts/check_env.py              # 기본 (Phase 0~2 / 오프라인 테스트)
 # python3 .agent/skills/env-check/scripts/check_env.py --mode full  # Gate 3 / 실DB Diff 전 엄격 점검
 
 # 1) JDK 11 활성화 (현재 세션)
@@ -37,7 +37,7 @@ docker exec oracle-local-db date
 
 ## 2. 공통 실행 변수표 (최소 2개만 직접 입력)
 
-사용자가 지정해야 할 변수는 **대상 경로**와 **제외 경로** 2개뿐입니다. 나머지 정보는 `.agent/skills/wave/scripts/validate_wave.py` 및 Agent가 자동으로 판별합니다.
+사용자가 지정해야 할 변수는 **대상 경로**와 **제외 경로** 2개뿐입니다. 나머지 정보는 `.agent/skills/phase/scripts/validate_phase.py` 및 Agent가 자동으로 판별합니다.
 
 | 변수 | 의미 | 예시 (현재 샘플 블라인드 모드) | 예시 (실운영 이관) |
 | :--- | :--- | :--- | :--- |
@@ -54,42 +54,42 @@ docker exec oracle-local-db date
 
 ## 3. 단계별 실행 프롬프트 템플릿
 
-### Wave 0 — AS-IS 분석 및 라벨링 (`01_analyzer_labeler`)
+### Phase 0 — AS-IS 분석 및 라벨링 (`01_analyzer_labeler`)
 ```text
-[Wave 0 실행]
+[Phase 0 실행]
 - Agent: 01_analyzer_labeler
 - Input Dir: {INPUT_DIR}
 - Exclude Dir: {EXCLUDE_DIR}
 
 지시사항:
-1. .agent/workflows/wave0_analyze.md 및 AGENTS.md를 따라 분석을 수행하세요.
+1. .agent/workflows/phase0_analyze.md 및 AGENTS.md를 따라 분석을 수행하세요.
 2. {EXCLUDE_DIR}는 절대 열람하거나 참조하지 마세요.
 3. 입력 모드(DML-Only/Partial/Full)를 자동 판별하고, DML-Only인 경우 테이블·컬럼·타입·PK 후보는 DML 단서로 역추론하되 확정 불가 항목은 `확인 필요 (DDL 미제공 / 외부 호출 여부 미확정)`으로 표시하고 미호출 항목을 곧바로 [EX-DEAD]로 단정하지 마세요.
 4. 재수행 시 state/call_tree.md §8 스냅샷(SHA-256)으로 신규/변경/유지/미존재를 구분해 기존 ID·상태·registry.md(§2/§3)를 보존 병합하고 호출 그래프·요약 집계는 전체 재계산하세요. (Java/XML 코드 작성 금지)
-5. 작업 완료 후 history/YYYYMMDD_HHMMSS_wave0_analyze.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요. (시크릿 기록 금지)
+5. 작업 완료 후 history/YYYYMMDD_HHMMSS_phase0_analyze.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요. (시크릿 기록 금지)
 ```
 
 ---
 
-### Wave 1 — `1Lv` (Mapper/XML/DTO/Select·Update) + `2Lv` (Leaf) 병렬 전환
+### Phase 1 — `1Lv` (Mapper/XML/DTO/Select·Update) + `2Lv` (Leaf) 병렬 전환
 ```text
-[Wave 1 실행]
+[Phase 1 실행]
 - Agents: 02_core_mapper_lv1, 03_leaf_logic_lv2 (병렬)
 - Input Dir: {INPUT_DIR}
 - Exclude Dir: {EXCLUDE_DIR}
 
 지시사항:
-1. .agent/workflows/wave1_lv1_lv2.md, AGENTS.md(Oracle 9i SQL 제약, jdbcType, ~Select/~Update)를 준수하세요.
+1. .agent/workflows/phase1_shared.md, AGENTS.md(Oracle 9i SQL 제약, jdbcType, ~Select/~Update)를 준수하세요.
 2. {EXCLUDE_DIR}는 절대 열람하거나 참조하지 마세요.
 3. 02_core_mapper_lv1: Main Table 기준 ~ReadMapper/~CudMapper(Java+XML 2종 분리)/DTO(*Cond/*Req/*Res)/1Lv(~Select→Read, ~Update→Cud) 구현 및 state/registry.md 즉시 갱신. DDL 미제공 추론 필드는 @LegacyNote("[DDL-INFERRED] ...") 표기.
 4. 03_leaf_logic_lv2: state/registry.md 선조회 후 1Lv만 호출하는 Leaf 2Lv(~Procedure/~Function) 구현. 누락 쿼리는 XML 직접 수정 대신 state/mapper_requests.md에 등록.
 5. 02_core_mapper_lv1이 state/mapper_requests.md의 OPEN 항목을 일괄 반영하고 DONE 및 registry.md 동기화.
-6. 작업 완료 후 history/YYYYMMDD_HHMMSS_wave1_lv1_lv2.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요. (시크릿 기록 금지)
+6. 작업 완료 후 history/YYYYMMDD_HHMMSS_phase1_shared.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요. (시크릿 기록 금지)
 ```
 
 ---
 
-### Gate 1 — Wave 1 품질 게이트 (`06_reviewer_verifier`)
+### Gate 1 — Phase 1 품질 게이트 (`06_reviewer_verifier`)
 ```text
 [Gate 1 검증]
 - Agent: 06_reviewer_verifier
@@ -103,22 +103,22 @@ docker exec oracle-local-db date
 
 ---
 
-### Wave 2 — `3Lv` Facade 구성 (`04_facade_lv3`)
+### Phase 2 — `3Lv` Facade 구성 (`04_facade_lv3`)
 ```text
-[Wave 2 실행]
+[Phase 2 실행]
 - Agents: 04_facade_lv3 (Call Depth 오름차순 병렬) + 필요 시 02_core_mapper_lv1
 
 지시사항:
-1. Gate 1 PASS 여부를 먼저 확인하세요. (.agent/workflows/wave2_lv3.md 준수)
+1. Gate 1 PASS 여부를 먼저 확인하세요. (.agent/workflows/phase2_slice.md 준수)
 2. Call Depth 단방향 규칙 하에 3Lv(~Facade)를 구현하고, IN/OUT 겸용 파라미터는 입력 DTO/반환 객체로 분리하세요.
 3. [EX-TX] (PRAGMA AUTONOMOUS_TRANSACTION)는 self-invocation 없이 별도 Spring Bean의 @Transactional(propagation = Propagation.REQUIRES_NEW)로 분리하세요.
 4. 누락 쿼리는 state/mapper_requests.md에 등록하고 02_core_mapper_lv1이 반영하도록 위임하세요.
-5. 작업 완료 후 history/YYYYMMDD_HHMMSS_wave2_lv3.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요.
+5. 작업 완료 후 history/YYYYMMDD_HHMMSS_phase2_slice.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요.
 ```
 
 ---
 
-### Gate 2 — Wave 2 품질 게이트 (`06_reviewer_verifier`)
+### Gate 2 — Phase 2 품질 게이트 (`06_reviewer_verifier`)
 ```text
 [Gate 2 검증]
 - Agent: 06_reviewer_verifier
@@ -131,16 +131,16 @@ docker exec oracle-local-db date
 
 ---
 
-### Wave 3 — `4Lv` Orchestrator 구성 (`05_orchestrator_lv4`)
+### Phase 3 — `4Lv` Orchestrator 구성 (`05_orchestrator_lv4`)
 ```text
-[Wave 3 실행]
+[Phase 3 실행]
 - Agents: 05_orchestrator_lv4 (단일/소수 정예) + 필요 시 02_core_mapper_lv1
 
 지시사항:
-1. Gate 2 PASS 여부를 먼저 확인하세요. (.agent/workflows/wave3_lv4.md 준수)
+1. Gate 2 PASS 여부를 먼저 확인하세요. (.agent/workflows/phase3_integrate.md 준수)
 2. 4Lv(~Orchestrator)를 구현하고 최종 @Transactional 경계와 롤백/예외(Ora*Exception) 전파 정책을 선언하세요.
 3. 4Lv 간 상호 호출 및 Mapper 직접 호출을 금지하고, 입출력 규격을 AS-IS 진입점과 호환되게 유지하세요.
-4. 작업 완료 후 history/YYYYMMDD_HHMMSS_wave3_lv4.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요.
+4. 작업 완료 후 history/YYYYMMDD_HHMMSS_phase3_integrate.md 및 .html 리포트 (KST)를 생성하고 history/INDEX.md를 갱신하세요.
 ```
 
 ---
@@ -162,11 +162,11 @@ docker exec oracle-local-db date
 
 | 시나리오 | 권장 절차 |
 | :--- | :--- |
-| **전체 초기화 재수행** | 기존 `history/`는 보존하고 `state/{call_tree,registry,mapper_requests,review_report}.md` 및 전환 대상 `src/main/java/dev/wonsama/{dto,mapper,service}/`, `src/main/resources/mapper/`를 정리한 뒤 Wave 0부터 재실행 |
-| **Wave 0 혼합 재수행 (기존 + 신규)** | 신규 파일만 `{INPUT_DIR}`에 추가 후 `/wave` 실행 → `SHA-256` 스냅샷으로 `신규/변경/유지/미존재` 자동 판별, 기존 `CT-*`/`DBF-*`/`UC-*` ID·상태 및 `state/registry.md` §2/§3 보존 병합, **그래프·요약 집계는 전체 재계산** |
-| **특정 패키지/계층 부분 재수행** | `.wave` `지시사항:`에 `"PKG_ORDER 대상만 수행"`처럼 한 줄 추가해 실행 → 직후 해당 Gate 재검증 |
+| **전체 초기화 재수행** | 기존 `history/`는 보존하고 `state/{call_tree,registry,mapper_requests,review_report}.md` 및 전환 대상 `src/main/java/dev/wonsama/{dto,mapper,service}/`, `src/main/resources/mapper/`를 정리한 뒤 Phase 0부터 재실행 |
+| **Phase 0 혼합 재수행 (기존 + 신규)** | 신규 파일만 `{INPUT_DIR}`에 추가 후 `/phase` 실행 → `SHA-256` 스냅샷으로 `신규/변경/유지/미존재` 자동 판별, 기존 `CT-*`/`DBF-*`/`UC-*` ID·상태 및 `state/registry.md` §2/§3 보존 병합, **그래프·요약 집계는 전체 재계산** |
+| **특정 패키지/계층 부분 재수행** | `.phase` `지시사항:`에 `"PKG_ORDER 대상만 수행"`처럼 한 줄 추가해 실행 → 직후 해당 Gate 재검증 |
 | **Gate `FAIL` 반려 수정 후 재검증** | `state/review_report.md` 수정 지시서 항목만 담당 Agent에 위임해 수정 → 동일 Gate 재실행 (자동으로 `FIX` 판별) |
-| **블라인드 vs `archived/` 정답 비교** | Wave 0(또는 Wave 3) 완료 후 별도 검증 프롬프트로 `state/call_tree.md` / 추론 DTO 타입을 `docs/sample/archived/` 원본과 비교해 `history/YYYYMMDD_HHMMSS_compare_archived.{md,html}`에 기록 |
+| **블라인드 vs `archived/` 정답 비교** | Phase 0(또는 Phase 3) 완료 후 별도 검증 프롬프트로 `state/call_tree.md` / 추론 DTO 타입을 `docs/sample/archived/` 원본과 비교해 `history/YYYYMMDD_HHMMSS_compare_archived.{md,html}`에 기록 |
 
 ---
 
@@ -200,7 +200,7 @@ RUN_DB_SMOKE_TEST=true ./mvnw test -Plocal -Dtest=OracleSmokeTest
 ## 6. `history/` 아카이브 파일명 규칙
 
 - **기본:** `history/YYYYMMDD_HHMMSS_<stage>.md` + 동일 이름 **`history/YYYYMMDD_HHMMSS_<stage>.html`** 리포트 *(한국 시간 KST 기준, 외부 CDN 없는 단일 HTML)*
-  - 예: `20261225_143538_wave0_analyze.md`, `20261225_143538_wave0_analyze.html`
+  - 예: `20261225_143538_phase0_analyze.md`, `20261225_143538_phase0_analyze.html`
 - **동일 초 병렬 실행 충돌 방지:** `history/YYYYMMDD_HHMMSS_<stage>_<agent>.md`
 - **템플릿:** [history/_template.md](../../history/_template.md)
 - **누적 인덱스:** [history/INDEX.md](../../history/INDEX.md)

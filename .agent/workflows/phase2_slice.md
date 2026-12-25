@@ -1,7 +1,7 @@
-# Workflow: Wave 2 — 2차 구성 (`3Lv ~Facade`) + Gate 2
+# Workflow: Phase 2 — 2차 구성 (`3Lv ~Facade`) + Gate 2
 
 - **투입 Agent:** `04_facade_lv3` (도메인/Call Depth 오름차순 병렬), `02_core_mapper_lv1` (추가 쿼리 요청 시), `06_reviewer_verifier` (Gate 2)
-- **사전 조건:** Wave 1 Gate 1 **`PASS`**
+- **사전 조건:** Phase 1 Gate 1 **`PASS`**
 
 ## 실행 단계
 1. Call Depth가 낮은(공통) 도메인부터 순서대로 `04_facade_lv3`를 병렬 실행한다.
@@ -15,8 +15,8 @@
    - `[EX-TX]` 별도 빈 `REQUIRES_NEW` 분리 확인
    - `state/review_report.md`에 `PASS` / `FAIL` 기록
 
-## 완료 조건 (Wave 3 진입 게이트)
-- [ ] `state/mapper_requests.md` 내 Wave 2 `OPEN` 항목 **0건**
+## 완료 조건 (Phase 3 진입 게이트)
+- [ ] `state/mapper_requests.md` 내 Phase 2 `OPEN` 항목 **0건**
 - [ ] `state/review_report.md` Gate 2 결과 **`PASS`**
-- [ ] `history/YYYYMMDD_HHMMSS_wave2_lv3.md` / `gate2_review.md` 및 동명 `.html` 리포트 (KST) 아카이브 생성 및 `history/INDEX.md` 갱신 (시크릿 제외)
+- [ ] `history/YYYYMMDD_HHMMSS_phase2_slice.md` / `gate2_review.md` 및 동명 `.html` 리포트 (KST) 아카이브 생성 및 `history/INDEX.md` 갱신 (시크릿 제외)
 - [ ] `python3 scripts/render_docs_html.py --check` 통과 (`state/*.html` 최신 동기화)
